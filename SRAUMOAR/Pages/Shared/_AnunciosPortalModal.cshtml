@@ -1,0 +1,31 @@
+@model IEnumerable<SRAUMOAR.Entidades.Generales.Anuncio>
+
+<div class="modal fade" id="anunciosPortalModal" tabindex="-1" aria-labelledby="anunciosPortalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="anunciosPortalModalLabel"><i class="bi bi-megaphone-fill me-2"></i>Avisos importantes</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                @foreach (var anuncio in Model)
+                {
+                    <article class="@(anuncio != Model.Last() ? "border-bottom pb-3 mb-3" : "")">
+                        <h4 class="h5 text-success mb-2">@anuncio.Titulo</h4>
+                        <div class="text-dark" style="white-space: pre-wrap;">@anuncio.Contenido</div>
+                        <small class="text-muted d-block mt-2">Vigente hasta @anuncio.FechaFin.ToString("dd/MM/yyyy HH:mm")</small>
+                    </article>
+                }
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-success" data-bs-dismiss="modal">Entendido</button></div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('anunciosPortalModal');
+        if (modal && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
+    });
+</script>

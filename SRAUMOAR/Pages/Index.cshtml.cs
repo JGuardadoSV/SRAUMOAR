@@ -121,6 +121,7 @@ namespace SRAUMOAR.Pages
                 };
 
                     var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                    SRAUMOAR.Servicios.AnunciosService.LimpiarSesion(HttpContext.Session);
                     await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
                     switch (usuario.NivelAcceso!.Nombre.ToLower())

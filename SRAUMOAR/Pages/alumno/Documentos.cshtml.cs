@@ -34,6 +34,23 @@ public class DocumentosModel(Contexto context, DocumentosAlumnoService documento
         return File(new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.Read), documento.ContentType, documento.NombreOriginal);
     }
 
+    public async Task<IActionResult> OnGetVerAsync(int id, CancellationToken ct)
+    {
+        var documento = await context.DocumentosAlumno.AsNoTracking().SingleOrDefaultAsync(d => d.DocumentoAlumnoId == id, ct);
+        if (documento is null) return NotFound();
+        if (!EsPrevisualizable(documento.ContentType)) return BadRequest("Este formato no tiene previsualización disponible.");
+        var ruta = documentos.RutaAbsoluta(documento);
+        if (!System.IO.File.Exists(ruta)) return NotFound("El archivo no existe en el almacenamiento.");
+        var resultado = new FileStreamResult(new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.Read), documento.ContentType)
+        {
+            EnableRangeProcessing = true
+        };
+        return resultado;
+    }
+
+    private static bool EsPrevisualizable(string? contentType)
+        => contentType is "application/pdf" or "image/jpeg" or "image/png";
+
     public async Task<IActionResult> OnPostRevisarAsync(int documentoId, string estado, string? observacion, CancellationToken ct)
     {
         if (estado is not ("Pendiente" or "Aprobado" or "Rechazado")) return BadRequest();

@@ -1,0 +1,58 @@
+@page
+@model SRAUMOAR.Pages.administracion.AnunciosModel
+@{
+    ViewData["Title"] = "Anuncios";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1"><i class="bi bi-megaphone-fill text-success me-2"></i>Anuncios del portal</h1>
+            <p class="text-muted mb-0">Publica avisos para alumnos, docentes o ambos.</p>
+        </div>
+    </div>
+
+    @if (TempData["AnuncioMensaje"] is string mensaje)
+    {
+        <div class="alert alert-success alert-dismissible fade show">@mensaje<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+
+    <div class="row g-4">
+        <div class="col-xl-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white"><strong>@(Model.Editando ? "Editar anuncio" : "Nuevo anuncio")</strong></div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Guardar">
+                        <input asp-for="Anuncio.AnuncioId" type="hidden" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <div class="mb-3"><label asp-for="Anuncio.Titulo" class="form-label"></label><input asp-for="Anuncio.Titulo" class="form-control" maxlength="160" /><span asp-validation-for="Anuncio.Titulo" class="text-danger"></span></div>
+                        <div class="mb-3"><label asp-for="Anuncio.Contenido" class="form-label"></label><textarea asp-for="Anuncio.Contenido" class="form-control" rows="5"></textarea><span asp-validation-for="Anuncio.Contenido" class="text-danger"></span></div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label asp-for="Anuncio.FechaInicio" class="form-label"></label><input asp-for="Anuncio.FechaInicio" type="datetime-local" class="form-control" /></div>
+                            <div class="col-md-6"><label asp-for="Anuncio.FechaFin" class="form-label"></label><input asp-for="Anuncio.FechaFin" type="datetime-local" class="form-control" /></div>
+                        </div>
+                        <div class="mb-3 mt-3"><label asp-for="Anuncio.Destinatario" class="form-label"></label><select asp-for="Anuncio.Destinatario" class="form-select"><option value="Ambos">Alumnos y docentes</option><option value="Alumnos">Solo alumnos</option><option value="Docentes">Solo docentes</option></select></div>
+                        <div class="form-check form-switch mb-3"><input asp-for="Anuncio.Activo" class="form-check-input" /><label asp-for="Anuncio.Activo" class="form-check-label">Anuncio activo</label></div>
+                        <div class="d-flex gap-2"><button class="btn btn-success" type="submit"><i class="bi bi-save me-1"></i>Guardar</button>@if (Model.Editando){<a asp-page="./Anuncios" class="btn btn-outline-secondary">Cancelar</a>}</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header"><strong>Anuncios registrados</strong></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Título</th><th>Destinatarios</th><th>Vigencia</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>
+                    @foreach (var item in Model.Anuncios)
+                    {
+                        <tr><td><strong>@item.Titulo</strong><small class="d-block text-muted text-truncate" style="max-width:240px">@item.Contenido</small></td><td>@item.Destinatario</td><td><small>@item.FechaInicio.ToString("dd/MM/yyyy HH:mm")<br />@item.FechaFin.ToString("dd/MM/yyyy HH:mm")</small></td><td><span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">@(item.Activo ? "Activo" : "Inactivo")</span></td><td class="text-end"><a asp-page="./Anuncios" asp-route-id="@item.AnuncioId" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a> <form method="post" asp-page-handler="CambiarEstado" asp-route-id="@item.AnuncioId" class="d-inline"><button class="btn btn-sm btn-outline-warning" title="Cambiar estado"><i class="bi bi-power"></i></button></form> <form method="post" asp-page-handler="Eliminar" asp-route-id="@item.AnuncioId" class="d-inline" onsubmit="return confirm('¿Eliminar este anuncio?');"><button class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button></form></td></tr>
+                    }
+                    @if (!Model.Anuncios.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No hay anuncios registrados.</td></tr> }
+                    </tbody></table></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -43,6 +43,38 @@ public class DocumentosModel(Contexto context, DocumentosAlumnoService documento
         return RedirectToPage();
     }
 
+    public async Task<IActionResult> OnGetVerAsync(int id, CancellationToken ct)
+    {
+        var alumno = await ObtenerAlumnoAsync(ct);
+        var documento = alumno is null
+            ? null
+            : await context.DocumentosAlumno.AsNoTracking().SingleOrDefaultAsync(d => d.DocumentoAlumnoId == id && d.AlumnoId == alumno.AlumnoId, ct);
+        if (documento is null) return NotFound();
+        if (!EsPrevisualizable(documento.ContentType)) return BadRequest("Este formato no tiene previsualización disponible.");
+        var ruta = documentos.RutaAbsoluta(documento);
+        if (!System.IO.File.Exists(ruta)) return NotFound("El archivo no existe en el almacenamiento.");
+        var resultado = new FileStreamResult(new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.Read), documento.ContentType)
+        {
+            EnableRangeProcessing = true
+        };
+        return resultado;
+    }
+
+    public async Task<IActionResult> OnGetDescargarAsync(int id, CancellationToken ct)
+    {
+        var alumno = await ObtenerAlumnoAsync(ct);
+        var documento = alumno is null
+            ? null
+            : await context.DocumentosAlumno.AsNoTracking().SingleOrDefaultAsync(d => d.DocumentoAlumnoId == id && d.AlumnoId == alumno.AlumnoId, ct);
+        if (documento is null) return NotFound();
+        var ruta = documentos.RutaAbsoluta(documento);
+        if (!System.IO.File.Exists(ruta)) return NotFound("El archivo no existe en el almacenamiento.");
+        return File(new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.Read), documento.ContentType, documento.NombreOriginal);
+    }
+
+    private static bool EsPrevisualizable(string? contentType)
+        => contentType is "application/pdf" or "image/jpeg" or "image/png";
+
     private Task<Alumno?> ObtenerAlumnoAsync(CancellationToken ct)
     {
         var claim = User.FindFirstValue("UserId");

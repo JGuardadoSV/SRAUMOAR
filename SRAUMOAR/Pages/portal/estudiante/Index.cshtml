@@ -3,6 +3,10 @@
 @{
 }
 <div class="container py-4">
+    @if (Model.Anuncios.Any())
+    {
+        <partial name="_AnunciosPortalModal" model="Model.Anuncios" />
+    }
     <div class="d-flex justify-content-end mb-3">
         <a asp-page="./Documentos" class="btn btn-outline-primary"><i class="bi bi-folder2-open me-2"></i>Mis documentos</a>
     </div>

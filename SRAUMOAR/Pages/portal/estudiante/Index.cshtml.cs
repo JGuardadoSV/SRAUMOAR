@@ -15,6 +15,8 @@ using SRAUMOAR.Entidades.Colecturia;
 using SRAUMOAR.Entidades.Procesos;
 using SRAUMOAR.Entidades.Historial;
 using SRAUMOAR.Entidades.Materias;
+using SRAUMOAR.Entidades.Generales;
+using SRAUMOAR.Servicios;
 using System.Net.Http;
 using System.Security.Claims;
 using System.Text;
@@ -32,13 +34,16 @@ namespace SRAUMOAR.Pages.portal.estudiante
 
         private readonly IDtePdfService _pdfService;
         private readonly IDteJsonFactory _jsonFactory;
+        private readonly AnunciosService _anunciosService;
 
-        public IndexModel(Contexto context, IDtePdfService pdfService, IDteJsonFactory jsonFactory)
+        public IndexModel(Contexto context, IDtePdfService pdfService, IDteJsonFactory jsonFactory, AnunciosService anunciosService)
         {
             _context = context;
             _pdfService = pdfService;
             _jsonFactory = jsonFactory;
+            _anunciosService = anunciosService;
         }
+        public IList<Anuncio> Anuncios { get; private set; } = [];
         public Alumno Alumno { get; set; } = default!;
         public Ciclo Ciclo { get; set; } = default!;
         public bool EsBecado { get; set; } = false;
@@ -289,6 +294,7 @@ namespace SRAUMOAR.Pages.portal.estudiante
                 }
             }
 
+            Anuncios = await _anunciosService.ObtenerPendientesAsync(HttpContext.Session, "Alumnos");
             return Page();
 
         }

@@ -7,6 +7,8 @@ using System.Security.Claims;
 using SRAUMOAR.Modelos;
 using SRAUMOAR.Entidades.Accesos;
 using SRAUMOAR.Entidades.Docentes;
+using SRAUMOAR.Entidades.Generales;
+using SRAUMOAR.Servicios;
 
 namespace SRAUMOAR.Pages.portal.docente
 {
@@ -15,11 +17,14 @@ namespace SRAUMOAR.Pages.portal.docente
     public class IndexModel : PageModel
     {
         private readonly Contexto _context;
+        private readonly AnunciosService _anunciosService;
 
-        public IndexModel(Contexto context)
+        public IndexModel(Contexto context, AnunciosService anunciosService)
         {
             _context = context;
+            _anunciosService = anunciosService;
         }
+        public IList<Anuncio> Anuncios { get; private set; } = [];
 
         [BindProperty]
         [Display(Name = "Contraseña actual")]
@@ -38,7 +43,8 @@ namespace SRAUMOAR.Pages.portal.docente
         [Required(ErrorMessage = "Confirma la nueva contraseña")]
         public string ConfirmarContrasena { get; set; } = string.Empty;
 
-        public void OnGet() { }
+        public async Task OnGetAsync()
+            => Anuncios = await _anunciosService.ObtenerPendientesAsync(HttpContext.Session, "Docentes");
 
         public async Task<IActionResult> OnPostCambiarContrasenaAsync()
         {

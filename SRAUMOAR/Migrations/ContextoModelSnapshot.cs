@@ -1423,6 +1423,45 @@ namespace SRAUMOAR.Migrations
                     b.ToTable("DteTransmisiones");
                 });
 
+            modelBuilder.Entity("SRAUMOAR.Entidades.Generales.Anuncio", b =>
+                {
+                    b.Property<int>("AnuncioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AnuncioId"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Destinatario")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.HasKey("AnuncioId");
+
+                    b.ToTable("Anuncios");
+                });
+
             modelBuilder.Entity("SRAUMOAR.Entidades.Generales.Carrera", b =>
                 {
                     b.Property<int>("CarreraId")
