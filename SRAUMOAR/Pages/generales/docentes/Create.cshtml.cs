@@ -48,6 +48,11 @@ namespace SRAUMOAR.Pages.generales.docentes
 
             if (CrearUsuario)
             {
+                Usuario.NombreUsuario = Docente.Email?.Trim();
+                Usuario.Email = Docente.Email?.Trim();
+                ModelState.Remove("Usuario.NombreUsuario");
+                ModelState.Remove("Usuario.Email");
+
                 if (string.IsNullOrWhiteSpace(Usuario.Clave))
                 {
                     ModelState.AddModelError("Usuario.Clave", "La contrasena es obligatoria para crear el usuario.");
@@ -69,6 +74,15 @@ namespace SRAUMOAR.Pages.generales.docentes
                     ModelState.AddModelError("Docente.Email", "Ya existe un usuario registrado con este correo.");
                 }
             }
+            else
+            {
+                // Los campos de Usuario están ocultos cuando no se solicita crear cuenta.
+                // No deben invalidar el registro del docente en ese caso.
+                foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Usuario.", StringComparison.OrdinalIgnoreCase)).ToList())
+                {
+                    ModelState.Remove(key);
+                }
+            }
 
             if (!ModelState.IsValid)
             {
@@ -78,8 +92,6 @@ namespace SRAUMOAR.Pages.generales.docentes
 
             if (CrearUsuario)
             {
-                Usuario.NombreUsuario = Docente.Email;
-                Usuario.Email = Docente.Email;
                 Usuario.Activo = true;
                 _context.Usuarios.Add(Usuario);
                 await _context.SaveChangesAsync();

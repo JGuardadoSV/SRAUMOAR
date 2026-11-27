@@ -476,8 +476,7 @@
                     @if ((User.IsInRole("Administracion") || User.IsInRole("Administrador")) && (permisosUsuario.Contains("GESTION_ACADEMICA") || permisosUsuario.Contains("MATRICULA_INSCRIPCION") || permisosUsuario.Contains("COLECTURIA") || permisosUsuario.Contains("SEGURIDAD") || permisosUsuario.Contains("PERMISOS_ROL") || permisosUsuario.Contains("DESERCIONES")))
                     {
                         <div class="search-container mb-0" style="width:100%;">
-                            <form method="get" id="searchForm">
-                                @Html.AntiForgeryToken()
+                            <form method="get" action="/alumno" id="searchForm">
                                 <div class="search-input-group" style="box-shadow:none; border-radius:8px;">
                                     <div class="d-flex align-items-center">
                                         <span class="search-icon">
@@ -485,7 +484,7 @@
                                         </span>
                                         <input type="text"
                                                id="studentSearch"
-                                               name="searchTerm"
+                                               name="buscar"
                                                class="search-input"
                                                placeholder="Buscar alumno..."
                                                autocomplete="off"

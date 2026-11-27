@@ -23,7 +23,8 @@ namespace SRAUMOAR.Pages.alumno
         }
 
         public IList<Alumno> Alumno { get; set; } = default!;
-        public string busqueda { get; set; }
+        [BindProperty(Name = "buscar", SupportsGet = true)]
+        public string? busqueda { get; set; }
 
         [BindProperty(SupportsGet = true)]
         public int PageNumber { get; set; } = 1;
@@ -38,10 +39,11 @@ namespace SRAUMOAR.Pages.alumno
 
         public async Task OnGetAsync()
         {
-            TotalItems = await _alumnoService.ObtenerTotalAlumnosAsync();
+            PageNumber = Math.Max(1, PageNumber);
+            TotalItems = await _alumnoService.ObtenerTotalAlumnosAsync(busqueda);
             TotalPages = (int)Math.Ceiling(TotalItems / (double)PageSize);
-
-            Alumno = await _alumnoService.ObtenerAlumnosPaginadosAsync(PageNumber, PageSize);
+            if (TotalPages > 0 && PageNumber > TotalPages) PageNumber = TotalPages;
+            Alumno = await _alumnoService.ObtenerAlumnosPaginadosAsync(busqueda, PageNumber, PageSize);
         }
     }
 }

@@ -537,9 +537,11 @@ namespace SRAUMOAR.Pages.historial
                             col.Item().PaddingTop(15).ShowEntire().Border(0.5f).BorderColor(Colors.Black).Padding(10).Column(rCol =>
                             {
                                 // Texto de certificación dinámico
+                                string secretarioNombreEnTexto = FormatearFirmaEnTexto(firmaNombre);
+                                string secretarioCargoEnTexto = FormatearFirmaEnTexto(firmaCargo);
                                 string certText = rectoraCertificacionTemplate
-                                    .Replace("{SecretarioNombre}", firmaNombre)
-                                    .Replace("{SecretarioCargo}", firmaCargo);
+                                    .Replace("{SecretarioNombre}", secretarioNombreEnTexto)
+                                    .Replace("{SecretarioCargo}", secretarioCargoEnTexto);
 
                                 rCol.Item().Text(t => { t.Justify(); t.Span(certText).FontSize(9.5f); });
                                 
@@ -568,6 +570,26 @@ namespace SRAUMOAR.Pages.historial
             {
                 return BadRequest($"Error al generar PDF: {ex.Message}");
             }
+        }
+
+        private static string FormatearFirmaEnTexto(string valor)
+        {
+            if (string.IsNullOrWhiteSpace(valor)) return string.Empty;
+
+            var cultura = CultureInfo.GetCultureInfo("es-SV");
+            var texto = cultura.TextInfo.ToTitleCase(valor.Trim().ToLower(cultura));
+            var conectores = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "De", "Del", "La", "Las", "Los", "Y", "En", "Para"
+            };
+
+            var palabras = texto.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 1; i < palabras.Length; i++)
+            {
+                if (conectores.Contains(palabras[i])) palabras[i] = palabras[i].ToLower(cultura);
+            }
+
+            return string.Join(' ', palabras);
         }
 
         private string ConvertirNumeroALetras(decimal numero)

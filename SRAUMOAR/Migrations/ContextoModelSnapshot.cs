@@ -282,6 +282,72 @@ namespace SRAUMOAR.Migrations
                     b.ToTable("Alumno");
                 });
 
+            modelBuilder.Entity("SRAUMOAR.Entidades.Alumnos.DocumentoAlumno", b =>
+                {
+                    b.Property<int>("DocumentoAlumnoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentoAlumnoId"));
+
+                    b.Property<int>("AlumnoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("FechaCarga")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaRevision")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NombreAlmacenado")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RevisadoPor")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("RutaRelativa")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("TamanoBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TipoDocumento")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("DocumentoAlumnoId");
+
+                    b.HasIndex("AlumnoId", "TipoDocumento")
+                        .IsUnique();
+
+                    b.ToTable("DocumentosAlumno");
+                });
+
             modelBuilder.Entity("SRAUMOAR.Entidades.Becas.ArancelBecado", b =>
                 {
                     b.Property<int>("ArancelBecadoId")
@@ -3096,6 +3162,17 @@ namespace SRAUMOAR.Migrations
                     b.Navigation("Municipio");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SRAUMOAR.Entidades.Alumnos.DocumentoAlumno", b =>
+                {
+                    b.HasOne("SRAUMOAR.Entidades.Alumnos.Alumno", "Alumno")
+                        .WithMany()
+                        .HasForeignKey("AlumnoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Alumno");
                 });
 
             modelBuilder.Entity("SRAUMOAR.Entidades.Becas.ArancelBecado", b =>

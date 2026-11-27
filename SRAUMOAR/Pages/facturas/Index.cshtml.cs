@@ -78,6 +78,8 @@ namespace SRAUMOAR.Pages.facturas
 
         public int TotalPaginas { get; set; }
         public int TotalRegistros { get; set; }
+        public int TotalActivas { get; set; }
+        public int TotalAnuladas { get; set; }
         public int RegistrosPorPagina { get; set; } = 20;
 
         public async Task OnGetAsync(CancellationToken cancellationToken)
@@ -90,6 +92,8 @@ namespace SRAUMOAR.Pages.facturas
 
             var query = await ObtenerConsultaFiltradaAsync();
             TotalRegistros = await query.CountAsync();
+            TotalActivas = await query.CountAsync(f => !f.Anulada);
+            TotalAnuladas = await query.CountAsync(f => f.Anulada);
             TotalPaginas = (int)Math.Ceiling((double)TotalRegistros / RegistrosPorPagina);
             PaginaActual = Math.Clamp(PaginaActual, 1, Math.Max(1, TotalPaginas));
             Factura = await query.OrderByDescending(f => f.Fecha).ThenByDescending(f => f.FacturaId)

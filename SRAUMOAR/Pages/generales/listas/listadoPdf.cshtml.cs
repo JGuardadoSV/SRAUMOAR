@@ -311,25 +311,35 @@ namespace SRAUMOAR.Pages.generales.listas
                 document.Add(new Paragraph(" ").SetFont(normalFont));
 
                 // TABLA DE ESTUDIANTES
-                var tablaEstudiantes = new Table(new float[] { 0.5f, 3f, 2f });
+                var tablaEstudiantes = new Table(new float[] { 0.45f, 1.55f, 3.7f, 2f });
                 tablaEstudiantes.SetWidth(UnitValue.CreatePercentValue(100));
 
                 // Headers con fuente bold
                 var headerNo = new Cell()
-                    .Add(new Paragraph("Nº").SetFontSize(12).SetFont(boldFont))
+                    .Add(new Paragraph("Nº").SetFontSize(9).SetFont(boldFont))
                     .SetTextAlignment(TextAlignment.CENTER)
+                    .SetPadding(2)
                     .SetBorder(new SolidBorder(1));
                 tablaEstudiantes.AddHeaderCell(headerNo);
 
-                var headerNombre = new Cell()
-                    .Add(new Paragraph("NOMBRE DEL ESTUDIANTE").SetFontSize(12).SetFont(boldFont))
+                var headerCarnet = new Cell()
+                    .Add(new Paragraph("CARNET").SetFontSize(9).SetFont(boldFont))
                     .SetTextAlignment(TextAlignment.CENTER)
+                    .SetPadding(2)
+                    .SetBorder(new SolidBorder(1));
+                tablaEstudiantes.AddHeaderCell(headerCarnet);
+
+                var headerNombre = new Cell()
+                    .Add(new Paragraph("NOMBRE DEL ESTUDIANTE").SetFontSize(9).SetFont(boldFont))
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetPadding(2)
                     .SetBorder(new SolidBorder(1));
                 tablaEstudiantes.AddHeaderCell(headerNombre);
 
                 var headerFirma = new Cell()
-                    .Add(new Paragraph("FIRMA").SetFontSize(12).SetFont(boldFont))
+                    .Add(new Paragraph("FIRMA").SetFontSize(9).SetFont(boldFont))
                     .SetTextAlignment(TextAlignment.CENTER)
+                    .SetPadding(2)
                     .SetBorder(new SolidBorder(1));
                 tablaEstudiantes.AddHeaderCell(headerFirma);
 
@@ -341,23 +351,33 @@ namespace SRAUMOAR.Pages.generales.listas
                 foreach (var item in materiasInscritas)
                 {
                     tablaEstudiantes.AddCell(new Cell()
-                        .Add(new Paragraph(correlativo.ToString()).SetFontSize(10).SetFont(normalFont))
+                        .Add(new Paragraph(correlativo.ToString()).SetFontSize(8.5f).SetFont(normalFont))
                         .SetTextAlignment(TextAlignment.CENTER)
+                        .SetPadding(2)
                         .SetBorder(new SolidBorder(1)));
 
                     string nombreCompleto = $"{item?.Alumno?.Nombres ?? ""} {item?.Alumno?.Apellidos ?? ""}";
+                    string carnet = ObtenerCarnet(item?.Alumno);
                     string estadoPago = EstadoPagoEstudiantes.ContainsKey(item.MateriasInscritasId) 
                         ? EstadoPagoEstudiantes[item.MateriasInscritasId] 
                         : "";
                     string nombreConEstado = nombreCompleto + estadoPago;
+
+                    tablaEstudiantes.AddCell(new Cell()
+                        .Add(new Paragraph(carnet).SetFontSize(8.5f).SetFont(normalFont))
+                        .SetTextAlignment(TextAlignment.CENTER)
+                        .SetPadding(2)
+                        .SetBorder(new SolidBorder(1)));
                     
                     tablaEstudiantes.AddCell(new Cell()
-                        .Add(new Paragraph(nombreConEstado).SetFontSize(10).SetFont(normalFont))
+                        .Add(new Paragraph(nombreConEstado).SetFontSize(8.5f).SetFont(normalFont))
+                        .SetPadding(2)
                         .SetBorder(new SolidBorder(1)));
 
                     tablaEstudiantes.AddCell(new Cell()
-                        .Add(new Paragraph(" ").SetFontSize(10).SetFont(normalFont))
-                        .SetHeight(25)
+                        .Add(new Paragraph(" ").SetFontSize(8.5f).SetFont(normalFont))
+                        .SetHeight(18)
+                        .SetPadding(2)
                         .SetBorder(new SolidBorder(1)));
 
                     if (item?.Alumno?.Genero == 0)
@@ -411,6 +431,20 @@ namespace SRAUMOAR.Pages.generales.listas
                 // Para debugging
                 return BadRequest($"Error al generar PDF: {ex.Message}\nStack: {ex.StackTrace}");
             }
+        }
+
+        private static string ObtenerCarnet(SRAUMOAR.Entidades.Alumnos.Alumno? alumno)
+        {
+            if (!string.IsNullOrWhiteSpace(alumno?.Carnet)) return alumno.Carnet.Trim();
+
+            var correo = alumno?.Email?.Trim();
+            if (string.IsNullOrWhiteSpace(correo)) return string.Empty;
+
+            var separador = correo.LastIndexOf('@');
+            if (separador <= 0 || !correo[(separador + 1)..].Equals("umoar.edu.sv", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+
+            return correo[..separador].Trim();
         }
     }
 }

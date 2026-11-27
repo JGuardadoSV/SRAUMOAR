@@ -30,6 +30,7 @@ CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 // Registrar el servicio de alumnos
 builder.Services.AddScoped<IAlumnoService, AlumnoService>();
+builder.Services.AddScoped<DocumentosAlumnoService>();
 
 // Registrar el servicio de email
 builder.Services.AddScoped<IEmailService, EmailService>();

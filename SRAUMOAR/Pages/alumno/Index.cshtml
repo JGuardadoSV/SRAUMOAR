@@ -189,7 +189,22 @@
     .table-custom {
         margin-bottom: 0;
         font-size: 0.95rem;
+        width: 100%;
+        table-layout: fixed;
     }
+
+    .table-custom th:nth-child(1), .table-custom td:nth-child(1) { width: 6%; }
+    .table-custom th:nth-child(2), .table-custom td:nth-child(2) { width: 8%; }
+    .table-custom th:nth-child(3), .table-custom td:nth-child(3) { width: 40%; }
+    .table-custom th:nth-child(4), .table-custom td:nth-child(4) { width: 12%; }
+    .table-custom th:nth-child(5), .table-custom td:nth-child(5) { width: 10%; }
+    .table-custom th:nth-child(6), .table-custom td:nth-child(6) { width: 14%; }
+    .table-custom th:nth-child(7), .table-custom td:nth-child(7) { width: 10%; }
+
+    .table-container { overflow: visible; }
+    .table-responsive { overflow-x: visible; overflow-y: visible; }
+    .table-custom tbody td { padding: .9rem .7rem; }
+    .table-custom tbody td:nth-child(3) { overflow-wrap: anywhere; }
 
         .table-custom thead th {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
@@ -557,7 +572,11 @@
         .table-responsive {
             border-radius: var(--border-radius);
             box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            overflow-y: visible;
         }
+
+        .table-custom { min-width: 760px; table-layout: auto; }
 
         .btn-group {
             width: 100%;
@@ -669,7 +688,7 @@
                 <div class="card-body-custom">
                     <!-- Barra de Búsqueda -->
                     <div class="search-container">
-                        <form method="get" action="alumno/Busqueda">
+                        <form method="get" asp-page="./Index">
                             <div class="row g-3">
                                 <div class="col-md-10">
                                     <div class="input-group">
@@ -790,6 +809,12 @@
                                                                 Hoja de datos
                                                             </a>
                                                         </li>
+                                                        <li>
+                                                            <a class="dropdown-item-custom" asp-page="./Documentos" asp-route-id="@item.AlumnoId">
+                                                                <i class="bi bi-folder2-open text-primary"></i>
+                                                                Ver documentos
+                                                            </a>
+                                                        </li>
                                                         <li><hr class="dropdown-divider"></li>
                                                     </ul>
                                                 </div>
@@ -821,14 +846,14 @@
                                         <ul class="pagination pagination-custom mb-0" style="cursor: pointer;">
                                             <!-- Botón Primera Página -->
                                             <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
-                                                <a class="page-link" asp-page="./Index" asp-route-PageNumber="1" aria-label="Primera página">
+                                                <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="1" aria-label="Primera página">
                                                     <i class="bi bi-chevron-double-left"></i>
                                                 </a>
                                             </li>
                                             
                                             <!-- Botón Anterior -->
                                             <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
-                                                <a class="page-link" asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber - 1)" aria-label="Anterior">
+                                                <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="@(Model.PageNumber - 1)" aria-label="Anterior">
                                                     <i class="bi bi-chevron-left"></i>
                                                 </a>
                                             </li>
@@ -856,7 +881,7 @@
                                             @if (startPage > 1)
                                             {
                                                 <li class="page-item">
-                                                    <a class="page-link" asp-page="./Index" asp-route-PageNumber="1" style="cursor: pointer !important;">1</a>
+                                                    <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="1" style="cursor: pointer !important;">1</a>
                                                 </li>
                                                 @if (startPage > 2)
                                                 {
@@ -870,7 +895,7 @@
                                             @for (int i = startPage; i <= endPage; i++)
                                             {
                                                 <li class="page-item @(i == Model.PageNumber ? "active" : "")">
-                                                    <a class="page-link" asp-page="./Index" asp-route-PageNumber="@i" style="cursor: pointer !important;">@i</a>
+                                                    <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="@i" style="cursor: pointer !important;">@i</a>
                                                 </li>
                                             }
 
@@ -884,20 +909,20 @@
                                                     </li>
                                                 }
                                                 <li class="page-item">
-                                                    <a class="page-link" asp-page="./Index" asp-route-PageNumber="@Model.TotalPages" style="cursor: pointer !important;">@Model.TotalPages</a>
+                                                    <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="@Model.TotalPages" style="cursor: pointer !important;">@Model.TotalPages</a>
                                                 </li>
                                             }
 
                                             <!-- Botón Siguiente -->
                                             <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
-                                                <a class="page-link" asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber + 1)" aria-label="Siguiente">
+                                                <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="@(Model.PageNumber + 1)" aria-label="Siguiente">
                                                     <i class="bi bi-chevron-right"></i>
                                                 </a>
                                             </li>
 
                                             <!-- Botón Última Página -->
                                             <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
-                                                <a class="page-link" asp-page="./Index" asp-route-PageNumber="@Model.TotalPages" aria-label="Última página">
+                                                <a class="page-link" asp-page="./Index" asp-route-buscar="@Model.busqueda" asp-route-PageNumber="@Model.TotalPages" aria-label="Última página">
                                                     <i class="bi bi-chevron-double-right"></i>
                                                 </a>
                                             </li>

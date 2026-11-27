@@ -22,6 +22,7 @@ namespace SRAUMOAR.Modelos
         }
 
         public DbSet<Alumno> Alumno { get; set; } = null!;
+        public DbSet<DocumentoAlumno> DocumentosAlumno { get; set; } = null!;
         public DbSet<Departamento> Departamentos { get; set; } = null!;
         public DbSet<Distrito> Distritos { get; set; } = null!;
         public DbSet<Municipio> Municipios { get; set; } = null!;
@@ -84,6 +85,16 @@ namespace SRAUMOAR.Modelos
         public DbSet<DetalleEquivalenciaOrigen> DetallesEquivalenciaOrigen { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<DocumentoAlumno>()
+                .HasOne(d => d.Alumno)
+                .WithMany()
+                .HasForeignKey(d => d.AlumnoId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DocumentoAlumno>()
+                .HasIndex(d => new { d.AlumnoId, d.TipoDocumento })
+                .IsUnique();
+
             modelBuilder.Entity<Arancel>()
            .Property(a => a.Costo)
            .HasPrecision(18, 2); // O .HasColumnType("decimal(18,2)")

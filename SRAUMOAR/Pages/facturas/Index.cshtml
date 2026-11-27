@@ -445,6 +445,104 @@
         border-color: var(--border-color);
     }
 
+    .invoice-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1rem 1.15rem;
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.04);
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        font-size: 1.1rem;
+    }
+
+    .summary-icon.total { background: #e8f5e8; color: var(--primary-color); }
+    .summary-icon.active { background: #e8f8ee; color: #198754; }
+    .summary-icon.cancelled { background: #fff0f1; color: #dc3545; }
+
+    .summary-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .summary-value { color: var(--text-dark); font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+
+    .filters-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .filters-heading h2 { font-size: 1rem; margin: 0; color: var(--text-dark); }
+    .quick-filters { display: flex; gap: .35rem; flex-wrap: wrap; }
+    .quick-filters button { border: 1px solid #d9e2dc; background: #f7faf7; color: var(--primary-dark); border-radius: 999px; padding: .28rem .65rem; font-size: .78rem; }
+    .quick-filters button:hover { background: var(--primary-light); border-color: var(--primary-color); }
+
+    .table-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .9rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        background: #fbfdfb;
+    }
+
+    .table-toolbar-title { font-weight: 700; color: var(--text-dark); }
+    .table-toolbar-meta { color: #6c757d; font-size: .85rem; }
+    .table-custom { width: 100%; min-width: 0; table-layout: fixed; }
+    .table-custom th:nth-child(1), .table-custom td:nth-child(1) { width: 7%; }
+    .table-custom th:nth-child(2), .table-custom td:nth-child(2) { width: 8%; }
+    .table-custom th:nth-child(3), .table-custom td:nth-child(3) { width: 6%; }
+    .table-custom th:nth-child(4), .table-custom td:nth-child(4) { width: 14%; }
+    .table-custom th:nth-child(5), .table-custom td:nth-child(5) { width: 9%; }
+    .table-custom th:nth-child(6), .table-custom td:nth-child(6) { width: 8%; }
+    .table-custom th:nth-child(7), .table-custom td:nth-child(7) { width: 8%; }
+    .table-custom th:nth-child(8), .table-custom td:nth-child(8) { width: 7%; }
+    .table-custom th:nth-child(9), .table-custom td:nth-child(9) { width: 6%; }
+    .table-custom th:nth-child(10), .table-custom td:nth-child(10) { width: 8%; }
+    .table-custom th:nth-child(11), .table-custom td:nth-child(11) { width: 9%; }
+    .table-custom th:nth-child(12), .table-custom td:nth-child(12) { width: 10%; }
+    .table-custom thead { position: sticky; top: 0; z-index: 1; }
+    .table-custom { font-size: .78rem; }
+    .table-custom thead th { white-space: nowrap; padding: .62rem .42rem; font-size: .7rem; letter-spacing: 0; }
+    .table-custom tbody td { padding: .58rem .42rem; }
+    .table-custom tbody tr:hover { transform: none; }
+    .cell-code { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cell-seal { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .action-buttons { gap: .25rem; min-width: 0; }
+    .action-buttons .btn { white-space: nowrap; padding: .22rem .38rem; font-size: .72rem; }
+    .status-badge { padding: .3rem .5rem; font-size: .68rem; letter-spacing: 0; }
+    .action-menu { position: relative; }
+    .action-menu .dropdown-menu { min-width: 205px; z-index: 1050; font-size: .86rem; }
+    .action-menu .dropdown-item { padding: .5rem .75rem; }
+    .seal-icon { cursor: help; font-size: 1rem; }
+    .invoice-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.25rem; }
+    .invoice-info-item { border-bottom: 1px solid #edf0ee; padding-bottom: .5rem; }
+    .invoice-info-label { display: block; color: #6c757d; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .15rem; }
+    .invoice-info-value { display: block; color: var(--text-dark); font-weight: 600; overflow-wrap: anywhere; }
+    @@media (max-width: 576px) { .invoice-info-grid { grid-template-columns: 1fr; } }
+
+    @@media (max-width: 768px) {
+        .invoice-summary { grid-template-columns: 1fr; }
+        .filters-heading, .table-toolbar { align-items: flex-start; flex-direction: column; }
+        .quick-filters { width: 100%; }
+    }
+
 
     @@media (max-width: 768px) {
         .action-bar {
@@ -591,8 +689,31 @@
         </div>
     }
 
+    <div class="invoice-summary" aria-label="Resumen de facturas filtradas">
+        <div class="summary-card">
+            <div class="summary-icon total"><i class="fas fa-file-invoice"></i></div>
+            <div><div class="summary-label">Resultados</div><div class="summary-value">@Model.TotalRegistros</div></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon active"><i class="fas fa-check-circle"></i></div>
+            <div><div class="summary-label">Activas</div><div class="summary-value">@Model.TotalActivas</div></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon cancelled"><i class="fas fa-ban"></i></div>
+            <div><div class="summary-label">Anuladas</div><div class="summary-value">@Model.TotalAnuladas</div></div>
+        </div>
+    </div>
+
     <!-- Filtros -->
     <div class="filters-container" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border-color);">
+        <div class="filters-heading">
+            <h2><i class="fas fa-sliders-h me-2 text-success"></i>Filtros de consulta</h2>
+            <div class="quick-filters" aria-label="Períodos rápidos">
+                <button type="button" data-range="today">Hoy</button>
+                <button type="button" data-range="week">Últimos 7 días</button>
+                <button type="button" data-range="month">Este mes</button>
+            </div>
+        </div>
         <form method="get" class="row g-3 align-items-end">
             <div class="col-md-3">
                 <label asp-for="AmbienteFiltro" class="form-label">Ambiente fiscal</label>
@@ -639,6 +760,13 @@
     </div>
 
     <div class="table-container">
+        <div class="table-toolbar">
+            <div>
+                <div class="table-toolbar-title"><i class="fas fa-list me-2 text-success"></i>Documentos tributarios</div>
+                <div class="table-toolbar-meta" id="searchResultCount">Use el buscador para localizar un control, código o sello.</div>
+            </div>
+            <span class="badge rounded-pill bg-light text-dark border">Página @Model.PaginaActual de @Math.Max(1, Model.TotalPaginas)</span>
+        </div>
         <div class="legend-items">
             <div class="legend-item">
                 <span class="badge bg-primary">CF</span>
@@ -673,7 +801,6 @@
                 <span class="legend-text">Evento de Retorno</span>
             </div>
         </div>
-    </div>
         <div class="table-responsive-custom">
             @if (Model.Factura != null && Model.Factura.Any())
             {
@@ -682,8 +809,7 @@
                     <tr>
                         <th>Estado</th>
                         <th>Fecha</th>
-                            <th>Tipo DTE</th>
-                        <th>Código Generación</th>
+                        <th>Tipo DTE</th>
                         <th>Número Control</th>
                        
                         <th>Sello Recepción</th>
@@ -736,33 +862,35 @@
                                     <span class="badge @tipoDTEClass" title="@item.TipoDTE">@tipoDTEText</span>
                         </td>
                         <td>
-                            <code>@Html.DisplayFor(modelItem => item.CodigoGeneracion)</code>
-                        </td>
-                        <td>
-                            <span class="fw-bold">@Html.DisplayFor(modelItem => item.NumeroControl)</span>
+                            @{
+                                var controlCompleto = item.NumeroControl ?? string.Empty;
+                                var ultimoSegmento = controlCompleto.Contains('-')
+                                    ? controlCompleto[(controlCompleto.LastIndexOf('-') + 1)..]
+                                    : controlCompleto;
+                                var controlVisible = ultimoSegmento.TrimStart('0');
+                                if (string.IsNullOrEmpty(controlVisible)) controlVisible = "0";
+                            }
+                            <span class="fw-bold cell-code" title="@controlCompleto">@controlVisible</span>
                         </td>
                        
                         <td>
                             @if (!string.IsNullOrEmpty(item.SelloRecepcion))
                             {
-                            <i class="fas fa-check-circle text-success me-1"></i>
-                            <small>@Html.DisplayFor(modelItem => item.SelloRecepcion)</small>
+                            <i class="fas fa-check-circle text-success seal-icon" title="Sello de recepción: @item.SelloRecepcion" aria-label="Sello de recepción disponible"></i>
                             }
                             else
                             {
-                            <i class="fas fa-clock text-warning me-1"></i>
-                            <small class="text-muted">Pendiente</small>
+                            <i class="fas fa-clock text-warning seal-icon" title="Sello de recepción pendiente" aria-label="Sello de recepción pendiente"></i>
                             }
                         </td>
                         <td>
                             @if (!string.IsNullOrEmpty(item.SelloAnulacion))
                             {
-                            <i class="fas fa-times-circle text-danger me-1"></i>
-                            <small>@Html.DisplayFor(modelItem => item.SelloAnulacion)</small>
+                            <i class="fas fa-times-circle text-danger seal-icon" title="Sello de anulación: @item.SelloAnulacion" aria-label="Sello de anulación disponible"></i>
                             }
                             else
                             {
-                            <span class="text-muted">—</span>
+                            <i class="fas fa-minus-circle text-muted seal-icon" title="Sin sello de anulación" aria-label="Sin sello de anulación"></i>
                             }
                         </td>
                         <td>
@@ -788,51 +916,84 @@
                             <strong class="currency" style="font-size: 1.1em;">$@Html.DisplayFor(modelItem => item.TotalPagar)</strong>
                         </td>
                         <td>
-                            <div class="action-buttons">
-                                
-                                
-                                        <div class="d-flex gap-1 flex-wrap">
-                                        @if (!item.Anulada && !SRAUMOAR.Servicios.FacturacionElectronica.DteEstadoFiscal.EsAceptado(item))
-                                        {
+                            <div class="dropdown action-menu">
+                                <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false" title="Acciones de la factura">
+                                    <i class="fas fa-ellipsis-h me-1"></i>Acciones
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    <li>
+                                        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#facturaInfoModal"
+                                                data-factura-id="@item.FacturaId"
+                                                data-estado="@(item.Anulada ? "Anulada" : "Activa")"
+                                                data-fecha="@item.Fecha.ToString("dd/MM/yyyy HH:mm")"
+                                                data-tipo="@tipoDTEText"
+                                                data-codigo-generacion="@item.CodigoGeneracion"
+                                                data-numero-control="@controlCompleto"
+                                                data-sello-recepcion="@item.SelloRecepcion"
+                                                data-sello-anulacion="@item.SelloAnulacion"
+                                                data-ambiente="@item.AmbienteFiscal"
+                                                data-estado-transmision="@item.EstadoTransmision"
+                                                data-total-gravado="@item.TotalGravado.ToString("N2")"
+                                                data-total-exento="@item.TotalExento.ToString("N2")"
+                                                data-iva="@item.TotalIva.ToString("N2")"
+                                                data-retencion="@item.IvaRetenido.ToString("N2")"
+                                                data-total-pagar="@item.TotalPagar.ToString("N2")"
+                                                onclick="abrirInformacionFactura(this)">
+                                            <i class="fas fa-circle-info fa-fw me-2 text-primary"></i>Ver información
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item" onclick="verPDF(@item.FacturaId, this)">
+                                            <i class="fas fa-file-pdf fa-fw me-2 text-danger"></i>Descargar PDF
+                                        </button>
+                                    </li>
+                                    @if (!string.IsNullOrEmpty(item.SelloRecepcion))
+                                    {
+                                        var correoReceptor = Model.CorreosReceptores.ContainsKey(item.FacturaId) ? Model.CorreosReceptores[item.FacturaId] : "";
+                                        <li>
+                                            <button type="button" class="dropdown-item"
+                                                    onclick="enviarCorreo(@item.FacturaId, this.dataset.correo, this)"
+                                                    data-correo="@correoReceptor">
+                                                <i class="fas fa-envelope fa-fw me-2 text-primary"></i>Enviar por correo
+                                            </button>
+                                        </li>
+                                    }
+                                    @if (!item.Anulada && !SRAUMOAR.Servicios.FacturacionElectronica.DteEstadoFiscal.EsAceptado(item))
+                                    {
+                                        <li>
                                             <form method="post" asp-page-handler="Conciliar" asp-route-id="@item.FacturaId"
                                                   asp-route-AmbienteFiltro="@Model.AmbienteFiltro" asp-route-FechaInicio="@Model.FechaInicio?.ToString("yyyy-MM-dd")"
                                                   asp-route-FechaFin="@Model.FechaFin?.ToString("yyyy-MM-dd")">
-                                                <button type="submit" class="btn btn-outline-secondary btn-sm">Conciliar</button>
+                                                <button type="submit" class="dropdown-item">
+                                                    <i class="fas fa-sync-alt fa-fw me-2 text-secondary"></i>Conciliar
+                                                </button>
                                             </form>
-                                        }
-                                        <button class="btn btn-outline-danger btn-sm" onclick="verPDF(@item.FacturaId, this)" title="Ver PDF">
-                                                PDF
-                                            </button>
-                                        @if (!string.IsNullOrEmpty(item.SelloRecepcion))
-                                        {
-                                            var correoReceptor = Model.CorreosReceptores.ContainsKey(item.FacturaId) ? Model.CorreosReceptores[item.FacturaId] : "";
-                                            <button class="btn btn-outline-primary btn-sm" 
-                                                    onclick="enviarCorreo(@item.FacturaId, this.dataset.correo, this)"
-                                                    data-correo="@correoReceptor"
-                                                    title="Enviar por Correo">
-                                                <i class="fas fa-envelope"></i>
-                                            </button>
-                                        }
-                                        @if (!item.Anulada
-                                            && SRAUMOAR.Servicios.FacturacionElectronica.DteEstadoFiscal.EsAceptado(item)
-                                            && !string.IsNullOrWhiteSpace(item.SelloRecepcion)
-                                            && Model.EsElegibleParaEret(item)
-                                            && !Model.FacturasRetornoAgotado.Contains(item.FacturaId))
-                                        {
-                                            <a asp-page="./Retorno" asp-route-FacturaId="@item.FacturaId" class="btn btn-outline-info btn-sm" title="Crear Evento de Retorno">
-                                                <i class="fas fa-undo-alt me-1"></i>ERET
+                                        </li>
+                                    }
+                                    @if (!item.Anulada
+                                        && SRAUMOAR.Servicios.FacturacionElectronica.DteEstadoFiscal.EsAceptado(item)
+                                        && !string.IsNullOrWhiteSpace(item.SelloRecepcion)
+                                        && Model.EsElegibleParaEret(item)
+                                        && !Model.FacturasRetornoAgotado.Contains(item.FacturaId))
+                                    {
+                                        <li>
+                                            <a asp-page="./Retorno" asp-route-FacturaId="@item.FacturaId" class="dropdown-item">
+                                                <i class="fas fa-undo-alt fa-fw me-2 text-info"></i>Ver evento ERET
                                             </a>
-                                        }
-                                        </div>
-                                
+                                        </li>
+                                    }
                                     @Html.AntiForgeryToken()
-
                                     @if (Model.PuedeAnular(item))
                                     {
-                                        <a href="javascript:void(0)" onclick="confirmarAnulacion(@item.FacturaId, this)" class="btn-action btn-delete" title="ANULAR">
-                                            <i class="fas fa-ban"></i>
-                                        </a>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <a href="javascript:void(0)" onclick="confirmarAnulacion(@item.FacturaId, this)" class="dropdown-item text-danger">
+                                                <i class="fas fa-ban fa-fw me-2"></i>Anular
+                                            </a>
+                                        </li>
                                     }
+                                </ul>
                             </div>
                         </td>
                     </tr>
@@ -985,22 +1146,112 @@
     </div>
 </div>
 
+<div class="modal fade" id="facturaInfoModal" tabindex="-1" aria-labelledby="facturaInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="facturaInfoModalLabel">
+                    <i class="fas fa-file-invoice me-2"></i>Información de la factura
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="invoice-info-grid">
+                    <div class="invoice-info-item"><span class="invoice-info-label">ID</span><span class="invoice-info-value" id="infoFacturaId">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Estado</span><span class="invoice-info-value" id="infoEstado">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Fecha</span><span class="invoice-info-value" id="infoFecha">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Tipo DTE</span><span class="invoice-info-value" id="infoTipo">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Número de control</span><span class="invoice-info-value" id="infoNumeroControl">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Código de generación</span><span class="invoice-info-value" id="infoCodigoGeneracion">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Sello de recepción</span><span class="invoice-info-value" id="infoSelloRecepcion">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Sello de anulación</span><span class="invoice-info-value" id="infoSelloAnulacion">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Ambiente fiscal</span><span class="invoice-info-value" id="infoAmbiente">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Estado de transmisión</span><span class="invoice-info-value" id="infoEstadoTransmision">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Total gravado</span><span class="invoice-info-value" id="infoTotalGravado">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Total exento</span><span class="invoice-info-value" id="infoTotalExento">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">IVA</span><span class="invoice-info-value" id="infoIva">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Retención IVA</span><span class="invoice-info-value" id="infoRetencion">—</span></div>
+                    <div class="invoice-info-item"><span class="invoice-info-label">Total a pagar</span><span class="invoice-info-value text-success" id="infoTotalPagar">—</span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    function abrirInformacionFactura(button) {
+        const campos = {
+            infoFacturaId: button.dataset.facturaId,
+            infoEstado: button.dataset.estado,
+            infoFecha: button.dataset.fecha,
+            infoTipo: button.dataset.tipo,
+            infoCodigoGeneracion: button.dataset.codigoGeneracion,
+            infoNumeroControl: button.dataset.numeroControl,
+            infoSelloRecepcion: button.dataset.selloRecepcion,
+            infoSelloAnulacion: button.dataset.selloAnulacion,
+            infoAmbiente: button.dataset.ambiente,
+            infoEstadoTransmision: button.dataset.estadoTransmision,
+            infoTotalGravado: '$' + button.dataset.totalGravado,
+            infoTotalExento: '$' + button.dataset.totalExento,
+            infoIva: '$' + button.dataset.iva,
+            infoRetencion: '$' + button.dataset.retencion,
+            infoTotalPagar: '$' + button.dataset.totalPagar
+        };
+
+        Object.entries(campos).forEach(([id, valor]) => {
+            document.getElementById(id).textContent = valor || '—';
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const searchInput = document.getElementById('searchInput');
         const table = document.getElementById('facturasTable');
 
         if (searchInput && table) {
+            const resultLabel = document.getElementById('searchResultCount');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            const actualizarResultados = () => {
+                const visibles = Array.from(rows).filter(row => row.style.display !== 'none').length;
+                if (resultLabel) {
+                    resultLabel.textContent = searchInput.value.trim()
+                        ? `${visibles} resultado(s) en esta página`
+                        : 'Use el buscador para localizar un control, código o sello.';
+                }
+            };
+
             searchInput.addEventListener('keyup', function() {
                 const searchTerm = this.value.toLowerCase();
-                const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
 
                 Array.from(rows).forEach(function(row) {
                     const text = row.textContent.toLowerCase();
                     row.style.display = text.includes(searchTerm) ? '' : 'none';
                 });
+                actualizarResultados();
             });
         }
+
+        document.querySelectorAll('[data-range]').forEach(button => {
+            button.addEventListener('click', () => {
+                const hoy = new Date();
+                const inicio = new Date(hoy);
+                const rango = button.dataset.range;
+
+                if (rango === 'week') inicio.setDate(hoy.getDate() - 6);
+                if (rango === 'month') inicio.setDate(1);
+
+                const iso = fecha => {
+                    const offset = fecha.getTimezoneOffset();
+                    return new Date(fecha.getTime() - offset * 60000).toISOString().slice(0, 10);
+                };
+
+                document.getElementById('FechaInicio').value = iso(inicio);
+                document.getElementById('FechaFin').value = iso(hoy);
+            });
+        });
     });
 
            function confirmarAnulacion(facturaId, button) {
