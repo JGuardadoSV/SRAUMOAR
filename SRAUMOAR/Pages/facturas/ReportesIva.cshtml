@@ -1,0 +1,94 @@
+@page
+@model SRAUMOAR.Pages.facturas.ReportesIvaModel
+@{
+    ViewData["Title"] = "Reportes de IVA";
+}
+
+<h1>Reportes de IVA</h1>
+<form method="get" class="mb-3">
+    <label asp-for="Mes" class="form-label">Período mensual</label>
+    <div class="d-flex gap-2">
+        <input asp-for="Mes" type="month" class="form-control w-auto" required />
+        <button type="submit" class="btn btn-primary">Consultar</button>
+    </div>
+</form>
+<p>Del @Model.Inicio.ToString("dd/MM/yyyy") al @Model.Fin.ToString("dd/MM/yyyy"), inclusive.</p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-libro="consumidor" class="btn btn-outline-primary">Libro de ventas a consumidor</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-libro="contribuyentes" class="btn btn-outline-primary">Libro de ventas a contribuyentes</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-csv="invalidados" class="btn btn-outline-primary">CSV de DTE invalidados</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-csv="ventas-contribuyentes" class="btn btn-outline-primary">F-07 Anexo 1</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-csv="ventas-consumidor" class="btn btn-outline-primary">F-07 Anexo 2</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-csv="sujetos-excluidos" class="btn btn-outline-primary">F-07 Anexo 5</a>
+    <a asp-page="./ReportesIva" asp-route-mes="@Model.Mes" asp-route-csv="f960" class="btn btn-outline-primary">F-960 Donaciones</a>
+</div>
+
+@if (Model.SinSello.Count > 0)
+{
+    <div class="alert alert-warning" role="alert">
+        Hay @Model.SinSello.Count DTE de producción sin sello de recepción en el período.
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Fecha</th><th>Tipo de DTE</th><th>Código de generación</th></tr></thead>
+            <tbody>
+            @foreach (var dte in Model.SinSello)
+            {
+                <tr><td>@dte.Fecha.ToString("dd/MM/yyyy")</td><td>@dte.Tipo</td><td>@dte.CodigoGeneracion</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p>Sin DTE de producción pendientes de sello en el período.</p>
+}
+
+@if (Model.ReporteCsv is not null)
+{
+    <h2>Preparar CSV</h2>
+    @if (Model.DocumentosCsv.Count == 0)
+    {
+        <p>El período no tiene DTE aceptados para este CSV.</p>
+    }
+    else
+    {
+        var (ayuda, patron) = Model.ReporteCsv switch
+        {
+            "f960" => ("Código de nacionalidad de cuatro dígitos según el catálogo F-960.", "[0-9]{4}"),
+            "sujetos-excluidos" => ("Ingrese tipo de operación, clasificación, sector y tipo de costo o gasto, separados por comas.", "[0-9],[0-9],[0-9],[0-9]"),
+            "ventas-consumidor" => ("Ingrese el tipo de operación y el tipo de ingreso del total de cada día, separados por coma.", "[0-9]{1,2},[0-9]{1,2}"),
+            _ => ("Ingrese tipo de operación y tipo de ingreso del F-07, separados por coma.", "[0-9]{1,2},[0-9]{1,2}")
+        };
+        <p id="ayuda-csv">@ayuda</p>
+        @if (Model.ReporteCsv == "f960")
+        {
+            <p><a href="https://transparencia.mh.gob.sv/downloads/pdf/700-DGII-MN-2020-00960.pdf">Manual y catálogo de nacionalidades F-960</a></p>
+        }
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <form method="post" asp-page="./ReportesIva" asp-route-csv="@Model.ReporteCsv" class="mb-3">
+            <input type="hidden" name="Mes" value="@Model.Mes" />
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Fecha</th><th>DTE</th><th>Código de generación</th><th>Clasificación</th></tr></thead>
+                    <tbody>
+                    @foreach (var dte in Model.DocumentosCsv)
+                    {
+                        <tr>
+                            <td>@dte.Fecha.ToString("dd/MM/yyyy")</td><td>@dte.Tipo</td>
+                            <td>@(Model.ReporteCsv == "ventas-consumidor" ? "Total diario" : dte.CodigoGeneracion)</td>
+                            <td><input class="form-control" name="Clasificaciones[@dte.Id]"
+                                       value="@Model.Clasificaciones.GetValueOrDefault(dte.Id)" required pattern="@patron"
+                                       aria-label="Clasificación de @dte.CodigoGeneracion" aria-describedby="ayuda-csv" /></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="btn btn-primary">Descargar CSV</button>
+        </form>
+    }
+}
+
+<a asp-page="./Index" class="btn btn-outline-secondary">Volver a facturas</a>

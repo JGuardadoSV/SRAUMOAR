@@ -640,6 +640,7 @@
 
         <!-- Botones de Exportación -->
         <div class="export-buttons">
+            <a asp-page="./ReportesIva" class="btn btn-outline-primary me-2">Reportes de IVA</a>
             <a asp-page="./Index" asp-page-handler="GenerarReportePDF" 
                asp-route-FechaInicio="@Model.FechaInicio?.ToString("yyyy-MM-dd")" 
                asp-route-FechaFin="@Model.FechaFin?.ToString("yyyy-MM-dd")" 
