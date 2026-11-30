@@ -528,6 +528,8 @@
     .action-buttons .btn { white-space: nowrap; padding: .22rem .38rem; font-size: .72rem; }
     .status-badge { padding: .3rem .5rem; font-size: .68rem; letter-spacing: 0; }
     .action-menu { position: relative; }
+    /* La tabla tiene scroll; hacia abajo el menú queda recortado en las últimas filas. */
+    .action-menu.dropup .dropdown-menu { margin-bottom: .35rem; }
     .action-menu .dropdown-menu { min-width: 205px; z-index: 1050; font-size: .86rem; }
     .action-menu .dropdown-item { padding: .5rem .75rem; }
     .seal-icon { cursor: help; font-size: 1rem; }
@@ -917,7 +919,7 @@
                             <strong class="currency" style="font-size: 1.1em;">$@Html.DisplayFor(modelItem => item.TotalPagar)</strong>
                         </td>
                         <td>
-                            <div class="dropdown action-menu">
+                            <div class="dropdown dropup action-menu">
                                 <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
                                         data-bs-toggle="dropdown" aria-expanded="false" title="Acciones de la factura">
                                     <i class="fas fa-ellipsis-h me-1"></i>Acciones

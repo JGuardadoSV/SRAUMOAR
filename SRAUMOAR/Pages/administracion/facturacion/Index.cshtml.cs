@@ -46,6 +46,16 @@ public class IndexModel : PageModel
     {
         var ambiente = ConfiguracionFeService.NormalizarAmbiente(ambienteFiscal);
         var form = ambiente == "00" ? Form00 : Form01;
+
+        // El formulario del ambiente 01 solo muestra sus credenciales y el certificado.
+        // Los datos generales se presentan como compartidos con 00, por lo que deben
+        // copiarse desde la configuración persistida antes de validar/guardar.
+        if (ambiente == "01")
+        {
+            var ambiente00 = await _configuracion.ObtenerParaEdicionAsync("00", cancellationToken);
+            CopiarDatosCompartidos(ambiente00.Entidad, form);
+        }
+
         if (!ModelState.IsValid) { await CargarAsync(cancellationToken); return Page(); }
 
         try
@@ -106,6 +116,33 @@ public class IndexModel : PageModel
         }
         await CargarAsync(cancellationToken);
         return Page();
+    }
+
+    private static void CopiarDatosCompartidos(ConfiguracionFacturacionElectronica origen, AmbienteForm destino)
+    {
+        destino.CodigoEstablecimientoMh = origen.CodigoEstablecimientoMh;
+        destino.CodigoEstablecimiento = origen.CodigoEstablecimiento;
+        destino.CodigoPuntoVentaMh = origen.CodigoPuntoVentaMh;
+        destino.CodigoPuntoVenta = origen.CodigoPuntoVenta;
+        destino.NitEmisor = origen.NitEmisor;
+        destino.NrcEmisor = origen.NrcEmisor;
+        destino.NombreEmisor = origen.NombreEmisor;
+        destino.NombreComercial = origen.NombreComercial;
+        destino.CodigoActividad = origen.CodigoActividad;
+        destino.DescripcionActividad = origen.DescripcionActividad;
+        destino.TipoEstablecimiento = origen.TipoEstablecimiento;
+        destino.TipoEstablecimientoDescripcion = origen.TipoEstablecimientoDescripcion;
+        destino.CodigoDepartamento = origen.CodigoDepartamento;
+        destino.DepartamentoDescripcion = origen.DepartamentoDescripcion;
+        destino.CodigoMunicipio = origen.CodigoMunicipio;
+        destino.MunicipioDescripcion = origen.MunicipioDescripcion;
+        destino.CodigoDistrito = origen.CodigoDistrito;
+        destino.DistritoDescripcion = origen.DistritoDescripcion;
+        destino.ComplementoDireccion = origen.ComplementoDireccion;
+        destino.TelefonoEmisor = origen.TelefonoEmisor;
+        destino.CorreoEmisor = origen.CorreoEmisor;
+        destino.TimeoutSegundos = origen.TimeoutSegundos;
+        destino.MaxReintentos = origen.MaxReintentos;
     }
 
     public async Task<IActionResult> OnPostActivarAmbienteAsync(string ambienteFiscal, CancellationToken cancellationToken)
