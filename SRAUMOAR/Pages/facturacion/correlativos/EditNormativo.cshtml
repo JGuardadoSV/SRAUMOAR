@@ -1,0 +1,44 @@
+@page
+@model SRAUMOAR.Pages.facturacion.correlativos.EditNormativoModel
+
+@{
+    ViewData["Title"] = "Ajustar numerador fiscal";
+}
+
+<h1>Ajustar numerador fiscal</h1>
+
+<div class="alert alert-warning">
+    Solo se permiten valores iguales o superiores al máximo utilizado. El sistema no renumera documentos existentes.
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Numerador.Id" />
+            <input type="hidden" asp-for="Numerador.AmbienteFiscal" />
+            <input type="hidden" asp-for="Numerador.EjercicioFiscal" />
+            <input type="hidden" asp-for="Numerador.Alcance" />
+            <input type="hidden" asp-for="Numerador.Establecimiento" />
+
+            <dl class="row">
+                <dt class="col-sm-5">Ambiente</dt><dd class="col-sm-7">@Model.Numerador.AmbienteFiscal</dd>
+                <dt class="col-sm-5">Ejercicio</dt><dd class="col-sm-7">@Model.Numerador.EjercicioFiscal</dd>
+                <dt class="col-sm-5">Alcance</dt><dd class="col-sm-7">@Model.Numerador.Alcance</dd>
+                <dt class="col-sm-5">Establecimiento</dt><dd class="col-sm-7">@Model.Numerador.Establecimiento</dd>
+            </dl>
+
+            <div class="mb-3">
+                <label asp-for="Numerador.UltimoNumero" class="form-label">Último número utilizado</label>
+                <input asp-for="Numerador.UltimoNumero" class="form-control" type="number" min="0" max="999999999999999" />
+                <span asp-validation-for="Numerador.UltimoNumero" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar ajuste</button>
+            <a asp-page="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

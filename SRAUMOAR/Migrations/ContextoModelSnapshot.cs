@@ -1090,6 +1090,9 @@ namespace SRAUMOAR.Migrations
                     b.Property<bool>("EsAmbienteFiscalActivo")
                         .HasColumnType("bit");
 
+                    b.Property<int>("EjercicioInicioNumeracionControl")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("FechaActualizacion")
                         .HasColumnType("datetime2");
 
@@ -1098,6 +1101,11 @@ namespace SRAUMOAR.Migrations
 
                     b.Property<int>("MaxReintentos")
                         .HasColumnType("int");
+
+                    b.Property<string>("ModoNumeracionControl")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("MunicipioDescripcion")
                         .HasMaxLength(150)
@@ -1195,9 +1203,11 @@ namespace SRAUMOAR.Migrations
                             DescripcionActividad = "Enseñanza superior universitaria",
                             DistritoDescripcion = "TEJUTLA",
                             EsAmbienteFiscalActivo = false,
+                            EjercicioInicioNumeracionControl = 2027,
                             FechaActualizacion = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Habilitado = false,
                             MaxReintentos = 3,
+                            ModoNumeracionControl = "ESTABLECIMIENTO",
                             MunicipioDescripcion = "CHALATENANGO CENTRO",
                             NitEmisor = "04331410931010",
                             NombreComercial = "UMOAR",
@@ -1226,9 +1236,11 @@ namespace SRAUMOAR.Migrations
                             DescripcionActividad = "Enseñanza superior universitaria",
                             DistritoDescripcion = "TEJUTLA",
                             EsAmbienteFiscalActivo = false,
+                            EjercicioInicioNumeracionControl = 2027,
                             FechaActualizacion = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Habilitado = false,
                             MaxReintentos = 3,
+                            ModoNumeracionControl = "ESTABLECIMIENTO",
                             MunicipioDescripcion = "CHALATENANGO CENTRO",
                             NitEmisor = "04331410931010",
                             NombreComercial = "UMOAR",
@@ -2932,6 +2944,46 @@ namespace SRAUMOAR.Migrations
                         .IsUnique();
 
                     b.ToTable("DteCorrelativos");
+                });
+
+            modelBuilder.Entity("SRAUMOAR.Entidades.Procesos.DteNumeradorFiscal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Alcance")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("AmbienteFiscal")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<int>("EjercicioFiscal")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Establecimiento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long>("UltimoNumero")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UltimaActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AmbienteFiscal", "EjercicioFiscal", "Alcance", "Establecimiento")
+                        .IsUnique();
+
+                    b.ToTable("DteNumeradoresFiscales");
                 });
 
             modelBuilder.Entity("SRAUMOAR.Entidades.Procesos.Grupo", b =>

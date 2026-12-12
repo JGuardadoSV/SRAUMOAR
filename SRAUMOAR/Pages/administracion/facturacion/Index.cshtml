@@ -77,6 +77,20 @@
                                 <div class="col-md-3"><label class="form-label">Timeout</label><input class="form-control" type="number" name="@($"Form{ambiente.Item1}.TimeoutSegundos")" value="@ambiente.Item2.TimeoutSegundos" /></div>
                                 <div class="col-md-3"><label class="form-label">Reintentos</label><input class="form-control" type="number" name="@($"Form{ambiente.Item1}.MaxReintentos")" value="@ambiente.Item2.MaxReintentos" /></div>
                                 }
+                                <div class="col-md-6">
+                                    <label class="form-label">Modo de numeración del Número de Control</label>
+                                    <select class="form-select" name="@($"Form{ambiente.Item1}.ModoNumeracionControl")">
+                                        <option value="ESTABLECIMIENTO" selected="@(ambiente.Item2.ModoNumeracionControl == "ESTABLECIMIENTO" ? "selected" : null)">Normativo por establecimiento</option>
+                                        <option value="CENTRALIZADA" selected="@(ambiente.Item2.ModoNumeracionControl == "CENTRALIZADA" ? "selected" : null)">Normativo centralizado</option>
+                                        <option value="LEGADO" selected="@(ambiente.Item2.ModoNumeracionControl == "LEGADO" ? "selected" : null)">Legado / compatibilidad</option>
+                                    </select>
+                                    <small class="text-muted">En modo normativo comparten secuencia los tipos DTE y puntos de venta del alcance elegido.</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Ejercicio inicial</label>
+                                    <input class="form-control" type="number" min="2000" max="9999" name="@($"Form{ambiente.Item1}.EjercicioInicioNumeracionControl")" value="@ambiente.Item2.EjercicioInicioNumeracionControl" />
+                                    <small class="text-muted">Predeterminado: 2027.</small>
+                                </div>
                             </div>
                             <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="@($"Form{ambiente.Item1}.Habilitado")" value="true" checked="@(ambiente.Item2.Habilitado ? "checked" : null)" /><label class="form-check-label">Ambiente habilitado</label></div>
                             <button class="btn btn-primary mt-3" type="submit">Guardar ambiente @ambiente.Item1</button>

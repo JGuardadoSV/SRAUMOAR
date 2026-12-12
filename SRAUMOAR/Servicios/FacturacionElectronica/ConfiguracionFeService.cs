@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using SRAUMOAR.Entidades.FacturacionElectronica;
 using SRAUMOAR.Modelos;
+using SRAUMOAR.Servicios;
 
 namespace SRAUMOAR.Servicios.FacturacionElectronica;
 
@@ -46,7 +47,9 @@ public sealed record ConfiguracionFeInput(
     string? ComplementoDireccion = null,
     string? TelefonoEmisor = null,
     string? CorreoEmisor = null,
-    byte[]? CertificadoCrt = null);
+    byte[]? CertificadoCrt = null,
+    string ModoNumeracionControl = DteNumeracionReglas.Establecimiento,
+    int EjercicioInicioNumeracionControl = 2027);
 
 public interface IConfiguracionFeService
 {
@@ -132,6 +135,12 @@ public sealed class ConfiguracionFeService : IConfiguracionFeService
     public async Task GuardarAsync(ConfiguracionFeInput input, CancellationToken cancellationToken = default)
     {
         var ambiente = NormalizarAmbiente(input.AmbienteFiscal);
+        var modoNumeracion = DteNumeracionReglas.NormalizarModo(input.ModoNumeracionControl);
+        if (input.EjercicioInicioNumeracionControl is < 2000 or > 9999)
+            throw new ArgumentOutOfRangeException(nameof(input.EjercicioInicioNumeracionControl), "El ejercicio de inicio debe estar entre 2000 y 9999.");
+        if (modoNumeracion != DteNumeracionReglas.Legado)
+            DteNumeracionReglas.ValidarCodigosNormativos(input.CodigoEstablecimiento, input.CodigoPuntoVenta);
+
         var geografia = await _contexto.CatalogosFe.AsNoTracking()
             .Where(x => x.Activo && x.Version == "1.1"
                 && (x.CodigoCatalogo == "CAT-012" || x.CodigoCatalogo == "CAT-013" || x.CodigoCatalogo == "CAT-008"))
@@ -151,6 +160,21 @@ public sealed class ConfiguracionFeService : IConfiguracionFeService
         var entidad = await _contexto.ConfiguracionesFacturacionElectronica
             .SingleOrDefaultAsync(x => x.AmbienteFiscal == ambiente, cancellationToken);
         var esNueva = entidad is null;
+
+        if (entidad is not null)
+        {
+            var modoAnterior = DteNumeracionReglas.NormalizarModo(entidad.ModoNumeracionControl);
+            var inicioAnterior = entidad.EjercicioInicioNumeracionControl > 0 ? entidad.EjercicioInicioNumeracionControl : 2027;
+            if (!string.Equals(modoAnterior, modoNumeracion, StringComparison.Ordinal)
+                || inicioAnterior != input.EjercicioInicioNumeracionControl)
+            {
+                var existeNumeracionIniciada = await _contexto.DteNumeradoresFiscales
+                    .AsNoTracking()
+                    .AnyAsync(x => x.AmbienteFiscal == ambiente, cancellationToken);
+                if (existeNumeracionIniciada)
+                    throw new InvalidOperationException("El modo y el ejercicio de inicio no pueden cambiarse para un ejercicio que ya tiene numeración normativa iniciada. Configure el cambio para un ejercicio posterior.");
+            }
+        }
 
         if (entidad is null)
         {
@@ -172,6 +196,8 @@ public sealed class ConfiguracionFeService : IConfiguracionFeService
         entidad.CodigoEstablecimiento = input.CodigoEstablecimiento.Trim();
         entidad.CodigoPuntoVentaMh = input.CodigoPuntoVentaMh.Trim();
         entidad.CodigoPuntoVenta = input.CodigoPuntoVenta.Trim();
+        entidad.ModoNumeracionControl = modoNumeracion;
+        entidad.EjercicioInicioNumeracionControl = input.EjercicioInicioNumeracionControl;
         entidad.NitEmisor = input.NitEmisor?.Trim();
         entidad.NrcEmisor = input.NrcEmisor?.Trim();
         entidad.NombreEmisor = input.NombreEmisor?.Trim();

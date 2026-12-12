@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using SRAUMOAR.Entidades.Procesos;
 using SRAUMOAR.Modelos;
+using SRAUMOAR.Servicios;
 
 namespace SRAUMOAR.Pages.facturacion.correlativos
 {
@@ -63,6 +64,29 @@ namespace SRAUMOAR.Pages.facturacion.correlativos
             if (correlativoExistente == null)
             {
                 return NotFound();
+            }
+
+            var maximoPersistido = correlativoExistente.Correlativo;
+            var controlesPersistidos = await _context.Facturas
+                .AsNoTracking()
+                .Where(x => x.AmbienteFiscal == correlativoExistente.Ambiente
+                    && x.TipoDteCodigo == correlativoExistente.TipoDocumento)
+                .Select(x => x.NumeroControl)
+                .ToListAsync();
+            foreach (var control in controlesPersistidos)
+            {
+                if (DteNumeracionReglas.TryObtenerPartes(control, out var tipo, out var ubicacion, out var numero)
+                    && tipo == correlativoExistente.TipoDocumento
+                    && ubicacion[..4] == correlativoExistente.Establecimiento
+                    && ubicacion[4..] == correlativoExistente.PuntoVenta)
+                    maximoPersistido = Math.Max(maximoPersistido, numero);
+            }
+
+            if (DteCorrelativo.Correlativo < maximoPersistido)
+            {
+                ModelState.AddModelError("DteCorrelativo.Correlativo",
+                    $"No se permite retroceder el correlativo por debajo de {maximoPersistido:D15}; podría duplicar un documento ya utilizado.");
+                return Page();
             }
 
             correlativoExistente.Correlativo = DteCorrelativo.Correlativo;

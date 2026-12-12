@@ -23,6 +23,7 @@ namespace SRAUMOAR.Pages.facturacion.correlativos
 
         public IList<DteCorrelativo> Correlativos { get; set; } = default!;
         public Dictionary<string, List<DteCorrelativo>> CorrelativosPorAmbiente { get; set; } = default!;
+        public IList<DteNumeradorFiscal> NumeradoresFiscales { get; set; } = default!;
 
         public async Task OnGetAsync()
         {
@@ -36,6 +37,13 @@ namespace SRAUMOAR.Pages.facturacion.correlativos
                 .GroupBy(x => x.Ambiente)
                 .OrderBy(g => g.Key)
                 .ToDictionary(g => g.Key, g => g.OrderBy(x => x.TipoDocumento).ToList());
+
+            NumeradoresFiscales = await _context.DteNumeradoresFiscales
+                .OrderBy(x => x.AmbienteFiscal)
+                .ThenBy(x => x.EjercicioFiscal)
+                .ThenBy(x => x.Alcance)
+                .ThenBy(x => x.Establecimiento)
+                .ToListAsync();
         }
 
         public string ObtenerDescripcionTipoDocumento(string tipoDocumento)

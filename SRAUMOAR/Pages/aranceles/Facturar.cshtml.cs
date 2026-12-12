@@ -330,17 +330,15 @@ namespace SRAUMOAR.Pages.aranceles
             string dteJson = "";
             Guid codigoGeneracion = Guid.NewGuid();
 
-            Random random = new Random();
-            int i = random.Next(1, 100001); // Genera un n�mero aleatorio entre 1 y 100000
-            string correlativo = i.ToString().PadLeft(15, '0'); // Rellena con ceros a la izquierda para que tenga 15 caracteres
-                                                                // Generar n�mero de control
+            var fechaEmision = DateTime.Now;
+            var ambienteDte = ambiente == 1 ? "01" : "00";
+            var reservado = await _correlativoService.ReservarNumeroControlAsync(
+                "01", ambienteDte, codigoEstablecimiento, codigoPuntoVenta,
+                DateOnly.FromDateTime(fechaEmision));
+            string numeroControl = reservado.NumeroControl;
 
-            int numero = (int)await _correlativoService.ObtenerSiguienteCorrelativo("01", ambiente == 1 ? "01" : "00", codigoEstablecimiento, codigoPuntoVenta);
-            string numeroFormateado = numero.ToString("D15");
-            string numeroControl = "DTE-" + "01" + "-" + codigoEstablecimiento + codigoPuntoVenta + "-" + numeroFormateado;
-
-            string fecEmi = DateTime.Now.ToString("yyyy-MM-dd");
-            string horEmi = DateTime.Now.ToString("HH:mm:ss");
+            string fecEmi = fechaEmision.ToString("yyyy-MM-dd");
+            string horEmi = fechaEmision.ToString("HH:mm:ss");
             try
             {
                 registroDTE registroDTE = new registroDTE();

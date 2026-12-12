@@ -66,6 +66,7 @@ namespace SRAUMOAR.Modelos
         public DbSet<registroDTE> registroDTEs { get; set; }
         public DbSet<Donantes> Donantes { get; set; }
         public DbSet<DteCorrelativo> DteCorrelativos { get; set; }
+        public DbSet<DteNumeradorFiscal> DteNumeradoresFiscales { get; set; }
         public DbSet<Factura> Facturas { get; set; }
         public DbSet<DteRetornoDetalle> DteRetornoDetalles { get; set; }
         public DbSet<ConfiguracionFacturacionElectronica> ConfiguracionesFacturacionElectronica { get; set; } = null!;
@@ -328,6 +329,10 @@ namespace SRAUMOAR.Modelos
                 .HasIndex(x => new { x.TipoDocumento, x.Ambiente, x.Establecimiento, x.PuntoVenta })
                 .IsUnique();
 
+            modelBuilder.Entity<DteNumeradorFiscal>()
+                .HasIndex(x => new { x.AmbienteFiscal, x.EjercicioFiscal, x.Alcance, x.Establecimiento })
+                .IsUnique();
+
             modelBuilder.Entity<Factura>()
                 .HasIndex(x => x.CodigoGeneracion);
 
@@ -389,6 +394,8 @@ namespace SRAUMOAR.Modelos
                     CodigoEstablecimiento = "M001",
                     CodigoPuntoVentaMh = "P001",
                     CodigoPuntoVenta = "P001",
+                    ModoNumeracionControl = "ESTABLECIMIENTO",
+                    EjercicioInicioNumeracionControl = 2027,
                     NitEmisor = "04331410931010",
                     NrcEmisor = "1029819",
                     NombreEmisor = "UNIVERSIDAD MONSEÑOR OSCAR ARNULFO ROMERO",
@@ -420,6 +427,8 @@ namespace SRAUMOAR.Modelos
                     CodigoEstablecimiento = "M001",
                     CodigoPuntoVentaMh = "P001",
                     CodigoPuntoVenta = "P001",
+                    ModoNumeracionControl = "ESTABLECIMIENTO",
+                    EjercicioInicioNumeracionControl = 2027,
                     NitEmisor = "04331410931010",
                     NrcEmisor = "1029819",
                     NombreEmisor = "UNIVERSIDAD MONSEÑOR OSCAR ARNULFO ROMERO",

@@ -39,6 +39,18 @@
             </div>
 
             <div class="form-group mb-3">
+                <label asp-for="DteCorrelativo.Establecimiento" class="form-label">Establecimiento</label>
+                <input asp-for="DteCorrelativo.Establecimiento" class="form-control" maxlength="20" />
+                <span asp-validation-for="DteCorrelativo.Establecimiento" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DteCorrelativo.PuntoVenta" class="form-label">Punto de venta</label>
+                <input asp-for="DteCorrelativo.PuntoVenta" class="form-control" maxlength="20" />
+                <span asp-validation-for="DteCorrelativo.PuntoVenta" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
                 <label asp-for="DteCorrelativo.Correlativo" class="form-label">
                     <i class="bi bi-123 me-2"></i>Valor Inicial del Correlativo
                 </label>

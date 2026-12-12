@@ -67,13 +67,15 @@ namespace SRAUMOAR.Pages.facturacion.correlativos
             // Validar que no exista ya un correlativo con el mismo TipoDocumento + Ambiente
             var existe = await _context.DteCorrelativos
                 .AnyAsync(x => x.TipoDocumento == DteCorrelativo.TipoDocumento 
-                    && x.Ambiente == DteCorrelativo.Ambiente);
+                    && x.Ambiente == DteCorrelativo.Ambiente
+                    && x.Establecimiento == DteCorrelativo.Establecimiento
+                    && x.PuntoVenta == DteCorrelativo.PuntoVenta);
 
             if (existe)
             {
                 ModelState.AddModelError("", 
                     $"Ya existe un correlativo para el tipo de documento {DteCorrelativo.TipoDocumento} " +
-                    $"en el ambiente {DteCorrelativo.Ambiente}. Por favor, edite el existente en lugar de crear uno nuevo.");
+                    $"en el ambiente {DteCorrelativo.Ambiente}, establecimiento {DteCorrelativo.Establecimiento} y punto de venta {DteCorrelativo.PuntoVenta}. Por favor, edite el existente en lugar de crear uno nuevo.");
                 CargarSelectLists();
                 return Page();
             }

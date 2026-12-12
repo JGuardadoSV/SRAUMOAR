@@ -88,12 +88,15 @@ public sealed class DteNotaService : IDteNotaService
 
         var originalParaNota = await CompletarReceptorHistoricoAsync(root, request, cancellationToken);
         var codigo = Guid.NewGuid().ToString().ToUpperInvariant();
-        var correlativo = await _correlativos.ObtenerSiguienteCorrelativo(
+        var fechaEmision = DateTime.Now;
+        var reservado = await _correlativos.ReservarNumeroControlAsync(
             tipoNota,
             ambiente,
             configuracion.Entidad.CodigoEstablecimiento,
-            configuracion.Entidad.CodigoPuntoVenta);
-        var numeroControl = $"DTE-{tipoNota}-{configuracion.Entidad.CodigoEstablecimiento}{configuracion.Entidad.CodigoPuntoVenta}-{correlativo:D15}";
+            configuracion.Entidad.CodigoPuntoVenta,
+            DateOnly.FromDateTime(fechaEmision),
+            cancellationToken);
+        var numeroControl = reservado.NumeroControl;
         var json = _jsonFactory.CrearNota(originalParaNota.ToString(Newtonsoft.Json.Formatting.None), tipoNota, numeroControl, codigo, monto, request.Motivo, configuracion.Entidad);
         var totalesNota = LeerTotalesNota(json);
         var receptorCorreo = (root["receptor"] as JObject)?.Value<string>("correo") ?? original.CorreoReceptor;

@@ -24,6 +24,8 @@ public class ConfiguracionFacturacionElectronica
     [StringLength(20)] public string CodigoEstablecimiento { get; set; } = "M001";
     [StringLength(20)] public string CodigoPuntoVentaMh { get; set; } = "P001";
     [StringLength(20)] public string CodigoPuntoVenta { get; set; } = "P001";
+    [Required, StringLength(20)] public string ModoNumeracionControl { get; set; } = "ESTABLECIMIENTO";
+    public int EjercicioInicioNumeracionControl { get; set; } = 2027;
 
     // Datos fiscales del emisor, independientes por ambiente fiscal.
     [StringLength(20)] public string? NitEmisor { get; set; }

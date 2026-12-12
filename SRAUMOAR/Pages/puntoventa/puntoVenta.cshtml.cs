@@ -443,18 +443,15 @@ namespace SRAUMOAR.Pages.puntoventa
                     string dteJson = "";
                     Guid codigoGeneracion = Guid.NewGuid();
 
-                    Random random = new Random();
-                    int i = random.Next(1, 100001); // Genera un número aleatorio entre 1 y 100000
-                    string correlativo = i.ToString().PadLeft(15, '0'); // Rellena con ceros a la izquierda para que tenga 15 caracteres
-                                                                        // Generar número de control
-
-                    int numero = (int)await _correlativoService.ObtenerSiguienteCorrelativo("01", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta);
-                    string numeroFormateado = numero.ToString("D15");
-                    string numeroControl = "DTE-" + "01" + "-" + codigoEstablecimiento + codigoPuntoVenta + "-" + numeroFormateado;
+                    var fechaEmision = DateTime.Now;
+                    var reservado = await _correlativoService.ReservarNumeroControlAsync(
+                        "01", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta,
+                        DateOnly.FromDateTime(fechaEmision));
+                    string numeroControl = reservado.NumeroControl;
 
                     // ESQUEMA PARA UN DTE DE CONSUMIDOR FINAL DTE 01
-                    string fecEmi = DateTime.Now.ToString("yyyy-MM-dd");
-                    string horEmi = DateTime.Now.ToString("HH:mm:ss");
+                    string fecEmi = fechaEmision.ToString("yyyy-MM-dd");
+                    string horEmi = fechaEmision.ToString("HH:mm:ss");
                     try
                     {
                         registroDTE registroDTE = new registroDTE();
@@ -669,12 +666,14 @@ namespace SRAUMOAR.Pages.puntoventa
 
                     // Generar número de control
 
-                    int numero = (int)await _correlativoService.ObtenerSiguienteCorrelativo("03", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta);
-                    string numeroFormateado = numero.ToString("D15");
-                    string numeroControl = "DTE-" + "03" + "-" + codigoEstablecimiento + codigoPuntoVenta + "-" + numeroFormateado;
+                    var fechaEmision = DateTime.Now;
+                    var reservado = await _correlativoService.ReservarNumeroControlAsync(
+                        "03", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta,
+                        DateOnly.FromDateTime(fechaEmision));
+                    string numeroControl = reservado.NumeroControl;
 
-                    string fecEmi = DateTime.Now.ToString("yyyy-MM-dd");
-                    string horEmi = DateTime.Now.ToString("HH:mm:ss");
+                    string fecEmi = fechaEmision.ToString("yyyy-MM-dd");
+                    string horEmi = fechaEmision.ToString("HH:mm:ss");
                     try
                     {
                         registroDTE registroDTE = new registroDTE();
@@ -885,12 +884,14 @@ namespace SRAUMOAR.Pages.puntoventa
 
                     // Generar número de control
 
-                    int numero = (int)await _correlativoService.ObtenerSiguienteCorrelativo("14", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta);
-                    string numeroFormateado = numero.ToString("D15");
-                    string numeroControl = "DTE-" + "14" + "-" + codigoEstablecimiento + codigoPuntoVenta + "-" + numeroFormateado;
+                    var fechaEmision = DateTime.Now;
+                    var reservado = await _correlativoService.ReservarNumeroControlAsync(
+                        "14", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta,
+                        DateOnly.FromDateTime(fechaEmision));
+                    string numeroControl = reservado.NumeroControl;
 
-                    string fecEmi = DateTime.Now.ToString("yyyy-MM-dd");
-                    string horEmi = DateTime.Now.ToString("HH:mm:ss");
+                    string fecEmi = fechaEmision.ToString("yyyy-MM-dd");
+                    string horEmi = fechaEmision.ToString("HH:mm:ss");
                     try
                     {
                         registroDTE registroDTE = new registroDTE();
@@ -1045,12 +1046,14 @@ namespace SRAUMOAR.Pages.puntoventa
                     Guid codigoGeneracion = Guid.NewGuid();
 
                     // Generar número de control
-                    int numero = (int)await _correlativoService.ObtenerSiguienteCorrelativo("15", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta);
-                    string numeroFormateado = numero.ToString("D15");
-                    string numeroControl = "DTE-" + "15" + "-" + codigoEstablecimiento + codigoPuntoVenta + "-" + numeroFormateado;
+                    var fechaEmision = DateTime.Now;
+                    var reservado = await _correlativoService.ReservarNumeroControlAsync(
+                        "15", ambienteFiscal, codigoEstablecimiento, codigoPuntoVenta,
+                        DateOnly.FromDateTime(fechaEmision));
+                    string numeroControl = reservado.NumeroControl;
 
-                    string fecEmi = DateTime.Now.ToString("yyyy-MM-dd");
-                    string horEmi = DateTime.Now.ToString("HH:mm:ss");
+                    string fecEmi = fechaEmision.ToString("yyyy-MM-dd");
+                    string horEmi = fechaEmision.ToString("HH:mm:ss");
                     try
                     {
                         registroDTE registroDTE = new registroDTE();

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 using SRAUMOAR.Entidades.FacturacionElectronica;
 using SRAUMOAR.Entidades.Generales;
+using SRAUMOAR.Servicios;
 using SRAUMOAR.Servicios.FacturacionElectronica;
 
 namespace SRAUMOAR.Pages.administracion.facturacion;
@@ -103,7 +104,8 @@ public class IndexModel : PageModel
                 form.CodigoActividad, form.DescripcionActividad, form.TipoEstablecimiento,
                 form.TipoEstablecimientoDescripcion, form.CodigoDepartamento, form.DepartamentoDescripcion,
                 form.CodigoMunicipio, form.MunicipioDescripcion, form.CodigoDistrito, form.DistritoDescripcion,
-                form.ComplementoDireccion, form.TelefonoEmisor, form.CorreoEmisor, certificadoCrt), cancellationToken);
+                form.ComplementoDireccion, form.TelefonoEmisor, form.CorreoEmisor, certificadoCrt,
+                form.ModoNumeracionControl, form.EjercicioInicioNumeracionControl), cancellationToken);
             Mensaje = $"Configuración del ambiente fiscal {ambiente} guardada.";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -217,6 +219,10 @@ public class IndexModel : PageModel
             form.CodigoEstablecimiento = ambiente.Entidad.CodigoEstablecimiento;
             form.CodigoPuntoVentaMh = ambiente.Entidad.CodigoPuntoVentaMh;
             form.CodigoPuntoVenta = ambiente.Entidad.CodigoPuntoVenta;
+            form.ModoNumeracionControl = string.IsNullOrWhiteSpace(ambiente.Entidad.ModoNumeracionControl)
+                ? DteNumeracionReglas.Establecimiento : ambiente.Entidad.ModoNumeracionControl;
+            form.EjercicioInicioNumeracionControl = ambiente.Entidad.EjercicioInicioNumeracionControl > 0
+                ? ambiente.Entidad.EjercicioInicioNumeracionControl : 2027;
             form.NitEmisor = ambiente.Entidad.NitEmisor;
             form.NrcEmisor = ambiente.Entidad.NrcEmisor;
             form.NombreEmisor = ambiente.Entidad.NombreEmisor;
@@ -272,6 +278,8 @@ public class IndexModel : PageModel
         public string? CodigoEstablecimiento { get; set; } = "M001";
         public string? CodigoPuntoVentaMh { get; set; } = "P001";
         public string? CodigoPuntoVenta { get; set; } = "P001";
+        public string ModoNumeracionControl { get; set; } = DteNumeracionReglas.Establecimiento;
+        public int EjercicioInicioNumeracionControl { get; set; } = 2027;
         public string? NitEmisor { get; set; }
         public string? NrcEmisor { get; set; }
         public string? NombreEmisor { get; set; }

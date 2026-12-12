@@ -1,5 +1,6 @@
 @page
 @model SRAUMOAR.Pages.facturacion.correlativos.IndexModel
+@using SRAUMOAR.Servicios
 
 @{
     ViewData["Title"] = "Administración de Correlativos";
@@ -51,6 +52,8 @@
                         <thead class="table-dark">
                             <tr>
                                 <th>Tipo de Documento</th>
+                                <th>Establecimiento</th>
+                                <th>Punto de venta</th>
                                 <th>Correlativo</th>
                                 <th>Última Actualización</th>
                                 <th>Acciones</th>
@@ -64,6 +67,8 @@
                                         <span class="badge bg-info">@item.TipoDocumento</span>
                                         <span class="ms-2">@Model.ObtenerDescripcionTipoDocumento(item.TipoDocumento)</span>
                                     </td>
+                                    <td>@item.Establecimiento</td>
+                                    <td>@item.PuntoVenta</td>
                                     <td>
                                         <strong class="text-primary">@Html.DisplayFor(modelItem => item.Correlativo)</strong>
                                     </td>
@@ -89,4 +94,50 @@ else
         <a asp-page="Create" class="alert-link">Crear el primer correlativo</a>.
     </div>
 }
+
+<div class="card mt-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <strong>Numeración normativa</strong>
+        <span class="badge bg-light text-dark">Por ejercicio y alcance</span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Estos numeradores comparten la cuarta sección entre tipos DTE y puntos de venta según el alcance configurado. El próximo número es el último utilizado más uno.</p>
+        @if (Model.NumeradoresFiscales is { Count: > 0 })
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Ambiente</th>
+                            <th>Ejercicio</th>
+                            <th>Alcance</th>
+                            <th>Establecimiento</th>
+                            <th>Último</th>
+                            <th>Próximo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.NumeradoresFiscales)
+                        {
+                            <tr>
+                                <td>@Model.ObtenerDescripcionAmbiente(item.AmbienteFiscal) (@item.AmbienteFiscal)</td>
+                                <td>@item.EjercicioFiscal</td>
+                                <td>@item.Alcance</td>
+                                <td>@(item.Alcance == "CENTRALIZADA" ? "Todos" : item.Establecimiento)</td>
+                                <td><strong>@item.UltimoNumero.ToString("D15")</strong></td>
+                                <td class="text-primary"><strong>@(item.UltimoNumero >= DteNumeracionReglas.MaximoConsecutivo ? "AGOTADO" : (item.UltimoNumero + 1).ToString("D15"))</strong></td>
+                                <td><a asp-page="./EditNormativo" asp-route-id="@item.Id" class="btn btn-primary btn-sm"><i class="bi bi-pencil-square"></i> Ajustar</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">Aún no hay numeradores normativos. Se crean automáticamente al emitir el primer DTE del ejercicio configurado.</div>
+        }
+    </div>
+</div>
 
