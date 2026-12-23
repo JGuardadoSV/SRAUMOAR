@@ -49,11 +49,9 @@ namespace SRAUMOAR.Pages.portal.estudiante
         public bool EsBecado { get; set; } = false;
         public bool TieneArancelesRetrasados { get; set; } = false;
         public bool EstaEnGrupoEspecializacion { get; set; } = false;
-        public int MateriasAprobadas { get; set; } = 0;
-        public int TotalMaterias { get; set; } = 0;
+        public AvanceCarrera? Avance { get; private set; }
         public decimal PromedioGlobal { get; set; } = 0;
         public decimal CUM { get; set; } = 0;
-        public decimal PorcentajeAvance { get; set; } = 0;
         [BindProperty]
         public IList<MateriasInscritas> MateriasInscritas { get; set; } = default!;
         public IList<Arancel> Arancel { get; set; } = default!;
@@ -206,15 +204,16 @@ namespace SRAUMOAR.Pages.portal.estudiante
             }
 
 
-            // Calcular estadÃ­sticas del historial acadÃ©mico
+            // El promedio global y el CUM abarcan todo el historial del estudiante.
             var historialAcademico = await _context.HistorialAcademico
+                .AsNoTracking()
                 .Include(h => h.CiclosHistorial)
                     .ThenInclude(hc => hc.MateriasHistorial)
                         .ThenInclude(hm => hm.Materia)
                 .Where(h => h.AlumnoId == Alumno.AlumnoId)
                 .ToListAsync();
 
-            if (historialAcademico != null && historialAcademico.Any())
+            if (historialAcademico.Any())
             {
                 var todosLosCiclos = historialAcademico
                     .SelectMany(h => h.CiclosHistorial ?? new List<HistorialCiclo>())
@@ -226,10 +225,7 @@ namespace SRAUMOAR.Pages.portal.estudiante
                         .SelectMany(hc => hc.MateriasHistorial ?? new List<HistorialMateria>())
                         .ToList();
 
-                    TotalMaterias = todasLasMaterias.Count;
-                    MateriasAprobadas = todasLasMaterias.Count(m => m.Aprobada);
-                    
-                    if (TotalMaterias > 0)
+                    if (todasLasMaterias.Count > 0)
                     {
                         PromedioGlobal = Math.Round(todasLasMaterias.Average(m => m.Promedio), 1);
                     }
@@ -251,46 +247,18 @@ namespace SRAUMOAR.Pages.portal.estudiante
                 }
             }
 
-            // Calcular porcentaje de avance basado en el pensum activo de la carrera
-            if (Alumno.CarreraId.HasValue)
+            if (Alumno.CarreraId is int carreraId)
             {
-                // Obtener el pensum activo de la carrera del alumno
-                var pensumActivo = await _context.Pensums
-                    .Include(p => p.Materias)
-                    .Where(p => p.CarreraId == Alumno.CarreraId.Value && p.Activo == true)
-                    .FirstOrDefaultAsync();
-
-                if (pensumActivo != null && pensumActivo.Materias != null)
+                var calculadora = new CalculadoraAvanceCarrera(historialAcademico, carreraId);
+                if (calculadora.PensumId is int pensumId)
                 {
-                    // Total de materias en el pensum
-                    int totalMateriasPensum = pensumActivo.Materias.Count;
+                    var materiasDelPensum = await _context.Materias
+                        .AsNoTracking()
+                        .Where(m => m.PensumId == pensumId && m.Pensum!.CarreraId == carreraId)
+                        .Select(m => m.MateriaId)
+                        .ToListAsync();
 
-                    if (totalMateriasPensum > 0)
-                    {
-                        // Obtener las materias aprobadas del alumno que pertenecen a este pensum
-                        var historialAcademicoPensum = await _context.HistorialAcademico
-                            .Include(h => h.CiclosHistorial)
-                                .ThenInclude(hc => hc.MateriasHistorial)
-                                    .ThenInclude(hm => hm.Materia)
-                            .Where(h => h.AlumnoId == Alumno.AlumnoId && h.CarreraId == Alumno.CarreraId.Value)
-                            .FirstOrDefaultAsync();
-
-                        int materiasAprobadasPensum = 0;
-                        if (historialAcademicoPensum != null && historialAcademicoPensum.CiclosHistorial != null)
-                        {
-                            materiasAprobadasPensum = historialAcademicoPensum.CiclosHistorial
-                                .SelectMany(hc => hc.MateriasHistorial ?? new List<HistorialMateria>())
-                                .Where(hm => hm.Aprobada && 
-                                            hm.Materia != null && 
-                                            hm.Materia.PensumId == pensumActivo.PensumId)
-                                .Select(hm => hm.MateriaId)
-                                .Distinct()
-                                .Count();
-                        }
-
-                        // Calcular porcentaje de avance
-                        PorcentajeAvance = Math.Round((decimal)materiasAprobadasPensum / totalMateriasPensum * 100, 1);
-                    }
+                    Avance = calculadora.Calcular(materiasDelPensum);
                 }
             }
 
