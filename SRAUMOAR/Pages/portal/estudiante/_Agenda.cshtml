@@ -1,0 +1,48 @@
+@model SRAUMOAR.Pages.portal.estudiante.IndexModel
+@using SRAUMOAR.Pages.portal.estudiante
+@{
+    var dias = new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" };
+    string? Fecha(DateTime fecha) => fecha == default ? null : fecha.ToString("yyyy-MM-dd");
+}
+<section class="panel agenda" aria-labelledby="titulo-agenda" data-hoy="@Fecha(DateTime.Today)"
+         data-desde="@Fecha(Model.Ciclo.FechaInicio)" data-hasta="@Fecha(Model.Ciclo.FechaFin)">
+    <div class="encabezado">
+        <h2 id="titulo-agenda">Mi agenda</h2>
+        <div class="semana">
+            <button type="button" class="icono" data-salto="-7" aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="mes" title="Volver a hoy" aria-label="Volver a hoy"></button>
+            <button type="button" class="icono" data-salto="7" aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></button>
+        </div>
+    </div>
+    <div class="dias" role="group" aria-label="Días de la semana">
+        @foreach (var dia in dias)
+        {
+            <button type="button"><span>@dia</span><strong></strong></button>
+        }
+    </div>
+    <div class="clases">
+        <span class="visually-hidden" aria-live="polite" data-fecha></span>
+        @foreach (var materia in Model.MateriasInscritas.Where(m => (int?)m.MateriasGrupo?.Dia > 0).OrderBy(m => m.MateriasGrupo!.HoraInicio))
+        {
+            var grupo = materia.MateriasGrupo!;
+            <button type="button" class="clase" data-dia="@((int)grupo.Dia)" hidden
+                    data-bs-toggle="modal" data-bs-target="#materia-@materia.MateriasInscritasId">
+                <span class="hora"><strong>@IndexModel.Hora(grupo.HoraInicio)</strong><small>@IndexModel.Hora(grupo.HoraFin)</small></span>
+                <span class="asignatura">
+                    <strong>@grupo.Materia?.NombreMateria</strong>
+                    <small><i class="bi bi-geo-alt"></i> @(grupo.Aula ?? "Aula por asignar") · @grupo.Docente?.Nombres @grupo.Docente?.Apellidos</small>
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+        }
+        <div class="vacio" data-sin-clases hidden>
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span>@(Model.MateriasInscritas.Any() ? "No hay clases programadas para este día." : "Aún no hay materias inscritas en este ciclo.")</span>
+            @if (!Model.MateriasInscritas.Any() && Model.CiclosDisponibles.Count > 1)
+            {
+                <a asp-page="./Index" asp-route-cicloId="@Model.CiclosDisponibles[1].Id">Ver el último ciclo inscrito <i class="bi bi-arrow-right"></i></a>
+            }
+            else { <a href="#materias">Ver mis materias <i class="bi bi-arrow-right"></i></a> }
+        </div>
+    </div>
+</section>

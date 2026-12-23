@@ -1,0 +1,99 @@
+@{
+    var portada = IsSectionDefined("Portada");
+    var nombre = ViewData["Estudiante"] as string ?? User.FindFirst("NombreCompleto")?.Value ?? "";
+    var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var iniciales = ViewData["Iniciales"] as string ?? string.Concat(partes.Take(2).Select(p => p[0])).ToUpperInvariant();
+    var inicio = Url.Page("/portal/estudiante/Index", new { cicloId = ViewData["CicloPortal"] });
+    var perfil = User.FindFirst("idalumno")?.Value ?? ViewData["AlumnoId"]?.ToString();
+    var pagina = ViewContext.RouteData.Values["page"]?.ToString();
+    var avisos = $"{inicio}#avisos";
+}
+<!DOCTYPE html>
+<html lang="es-SV">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#045626" />
+    <title>@ViewData["Title"] · Portal estudiantil UMOAR</title>
+    <link rel="icon" href="~/images/logoUmoar.jpg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/portal-estudiante.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <header class="cabecera">
+        <div class="marco barra">
+            <a class="marca" href="@inicio">
+                <img src="~/images/logoUmoar.jpg" alt="UMOAR" />
+                <span>Portal estudiantil</span>
+            </a>
+            <nav class="collapse" id="navegacion" aria-label="Portal estudiantil">
+                <a href="@(inicio)#inicio" data-seccion="inicio" aria-current="@(portada ? "page" : null)">Inicio</a>
+                <a href="@(inicio)#materias" data-seccion="materias">Materias</a>
+                <a asp-page="/portal/estudiante/MiHistorial" asp-route-carreraId="@ViewData["CarreraPortal"]"
+                   data-seccion="historial" aria-current="@(pagina?.EndsWith("/MiHistorial") == true ? "page" : null)">Historial</a>
+                <a href="@(inicio)#pagos" data-seccion="pagos">Pagos</a>
+                <a href="@(inicio)#calendario" data-seccion="calendario">Calendario</a>
+                <a asp-page="/portal/estudiante/Documentos" aria-current="@(pagina?.EndsWith("/Documentos") == true ? "page" : null)">Documentos</a>
+            </nav>
+            <div class="acciones">
+                <a class="icono avisos" href="@avisos" aria-label="Avisos del campus">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    @if (ViewData["Pendientes"] is true) { <span class="indicador"></span> }
+                </a>
+                <div class="dropdown">
+                    <button type="button" class="cuenta" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mi cuenta">
+                        <span class="avatar">
+                            @if (ViewData["Foto"] is string foto) { <img alt="" src="@foto" /> }
+                            else { @(iniciales.Length > 0 ? iniciales : "U") }
+                        </span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <strong class="dropdown-header">@nombre</strong>
+                        <a class="dropdown-item" asp-page="/portal/estudiante/MiPerfil" asp-route-id="@perfil">Mis datos</a>
+                        <a class="dropdown-item" href="@(inicio)#carne">Mi carné digital</a>
+                        <hr class="dropdown-divider" />
+                        <a class="dropdown-item" asp-page="/salir">Cerrar sesión</a>
+                    </div>
+                </div>
+                <button class="icono menu" type="button" data-bs-toggle="collapse" data-bs-target="#navegacion"
+                        aria-controls="navegacion" aria-expanded="false" aria-label="Menú">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+        <div class="banda">
+            <div class="marco presentacion">
+                <div>
+                    @if (portada)
+                    {
+                        @await RenderSectionAsync("Portada")
+                    }
+                    else
+                    {
+                        <a class="etiqueta" href="@inicio"><i class="bi bi-arrow-left"></i> Inicio</a>
+                        <h1>@ViewData["Title"]</h1>
+                    }
+                </div>
+                <div class="firma" aria-hidden="true">
+                    <span>UMOAR</span>
+                    Universidad Monseñor<br />Óscar Arnulfo Romero
+                </div>
+            </div>
+        </div>
+        <div class="marco contenido">@RenderBody()</div>
+    </main>
+    <footer class="marco pie">
+        <span>Universidad Monseñor Óscar Arnulfo Romero</span>
+        <a href="@avisos"><i class="bi bi-megaphone"></i> Avisos del campus</a>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/portal-estudiante.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

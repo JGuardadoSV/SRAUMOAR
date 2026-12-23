@@ -1,0 +1,57 @@
+@model SRAUMOAR.Pages.portal.estudiante.IndexModel
+@using System.Globalization
+<div class="modal fade" id="identificacion" tabindex="-1" aria-labelledby="titulo-carne" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="titulo-carne">Mi carné digital</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="carne">
+                    <div class="sello"><img src="~/images/logoUmoar.jpg" alt="UMOAR" /> Universidad Monseñor<br />Óscar Arnulfo Romero</div>
+                    <div class="retrato">
+                        @if (ViewData["Foto"] is string foto) { <img src="@foto" alt="Foto de estudiante" /> }
+                        else { <span>@ViewData["Iniciales"]</span> }
+                    </div>
+                    <h3>@ViewData["Estudiante"]</h3>
+                    <strong>@Model.Alumno.Carnet</strong>
+                    <p>@Model.Alumno.Carrera?.NombreCarrera</p>
+                    <small>Ciclo actual @Model.CiclosDisponibles[0].NCiclo.ToString("00") · @Model.CiclosDisponibles[0].anio</small>
+                </div>
+                <details class="mt-3">
+                    <summary>Actualizar mi foto</summary>
+                    <form method="post" asp-page-handler="ActualizarFoto" enctype="multipart/form-data" id="foto" class="mt-3">
+                        <label for="nuevaFoto" class="form-label">Foto en JPG o PNG de hasta 5 MB</label>
+                        <input class="form-control" name="nuevaFoto" id="nuevaFoto" type="file" accept="image/jpeg,image/png" required />
+                        <img alt="Vista previa de la nueva foto" hidden />
+                        <p role="status"></p>
+                        <button type="submit" class="btn btn-primary">Guardar foto</button>
+                    </form>
+                </details>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="anuncios" tabindex="-1" aria-labelledby="titulo-avisos" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="titulo-avisos">Avisos del campus</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                @if (!Model.AvisosVigentes.Any()) { <p class="vacio">No hay avisos vigentes.</p> }
+                @foreach (var aviso in Model.AvisosVigentes)
+                {
+                    <article class="aviso" data-nuevo="@(Model.Anuncios.Contains(aviso) ? "si" : "no")">
+                        <h3>@aviso.Titulo</h3>
+                        <p>@aviso.Contenido</p>
+                        <small>Vigente hasta @aviso.FechaFin.ToString("dd/MM/yyyy h:mm tt", CultureInfo.InvariantCulture)</small>
+                    </article>
+                }
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>
+        </div>
+    </div>
+</div>

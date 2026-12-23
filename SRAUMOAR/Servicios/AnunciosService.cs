@@ -14,6 +14,10 @@ public class AnunciosService
     public AnunciosService(Contexto context) => _context = context;
 
     public async Task<IList<Anuncio>> ObtenerPendientesAsync(ISession session, string destinatario)
+        => (await ObtenerParaPortalAsync(session, destinatario)).Pendientes;
+
+    public async Task<(IList<Anuncio> Vigentes, IList<Anuncio> Pendientes)> ObtenerParaPortalAsync(
+        ISession session, string destinatario)
     {
         var vistos = LeerIds(session);
         var ahora = DateTime.Now;
@@ -29,7 +33,7 @@ public class AnunciosService
             vistos.UnionWith(pendientes.Select(x => x.AnuncioId));
             session.SetString(SessionKey, JsonSerializer.Serialize(vistos));
         }
-        return pendientes;
+        return (anuncios, pendientes);
     }
 
     public static void LimpiarSesion(ISession session) => session.Remove(SessionKey);

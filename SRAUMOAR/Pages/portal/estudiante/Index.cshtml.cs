@@ -44,6 +44,31 @@ namespace SRAUMOAR.Pages.portal.estudiante
             _anunciosService = anunciosService;
         }
         public IList<Anuncio> Anuncios { get; private set; } = [];
+        public IList<Anuncio> AvisosVigentes { get; private set; } = [];
+        public int? AnioPensum { get; private set; }
+        public bool NotasBloqueadas => !EsBecado && TieneArancelesRetrasados;
+        public string Saludo => DateTime.Now.Hour switch
+        {
+            < 12 => "Buenos días",
+            < 18 => "Buenas tardes",
+            _ => "Buenas noches"
+        };
+
+        public string TextoVencimiento(DateTime limite)
+        {
+            var dias = (limite.Date - DateTime.Today).Days;
+            return dias switch
+            {
+                < -1 => $"{-dias} días de atraso",
+                -1 => "1 día de atraso",
+                0 => "Vence hoy",
+                1 => "Vence mañana",
+                _ => $"Faltan {dias} días"
+            };
+        }
+
+        public static string Hora(TimeSpan hora) =>
+            DateTime.Today.Add(hora).ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
         public Alumno Alumno { get; set; } = default!;
         public Ciclo Ciclo { get; set; } = default!;
         public bool EsBecado { get; set; } = false;
@@ -57,7 +82,10 @@ namespace SRAUMOAR.Pages.portal.estudiante
         public IList<Arancel> Arancel { get; set; } = default!;
         public IList<ActividadAcademica> ActividadAcademica { get; set; } = default!;
         public IList<DetallesCobroArancel> DetallesCobroArancel { get; set; } = default!;
-        public async Task<IActionResult> OnGetAsync()
+        public List<Ciclo> CiclosDisponibles { get; private set; } = [];
+        public bool HayNotasOficiales { get; private set; }
+        public bool HayUvOficiales { get; private set; }
+        public async Task<IActionResult> OnGetAsync(int? cicloId = null)
         {
             var userId = User.FindFirstValue("UserId") ?? "0";
             if (!int.TryParse(userId, out int idusuario) || idusuario <= 0)
@@ -83,14 +111,25 @@ namespace SRAUMOAR.Pages.portal.estudiante
                 return RedirectToPage("/Index");
             }
 
-            Ciclo = await _context.Ciclos.FirstOrDefaultAsync(x => x.Activo == true);
-            if (Ciclo == null)
+            var activo = await _context.Ciclos.AsNoTracking().FirstOrDefaultAsync(x => x.Activo);
+            if (activo == null)
             {
                 TempData["ErrorMessage"] = "No hay un ciclo activo configurado.";
                 return RedirectToPage("/Index");
             }
 
-            // Verificar si el alumno es becado en el ciclo actual
+            var anteriores = await _context.Ciclos.AsNoTracking()
+                .Where(c => !c.Activo && (c.anio < activo.anio ||
+                    (c.anio == activo.anio && c.NCiclo < activo.NCiclo)))
+                .Where(c => _context.Inscripciones.Any(i => i.AlumnoId == Alumno.AlumnoId && i.CicloId == c.Id)
+                    || _context.MateriasInscritas.Any(m => m.AlumnoId == Alumno.AlumnoId &&
+                        m.MateriasGrupo!.Grupo!.CicloId == c.Id))
+                .OrderByDescending(c => c.anio).ThenByDescending(c => c.NCiclo)
+                .ToListAsync();
+            CiclosDisponibles = [activo, .. anteriores];
+            Ciclo = CiclosDisponibles.FirstOrDefault(c => c.Id == cicloId) ?? activo;
+
+            // Todos los datos del período se consultan con el mismo ciclo seleccionado.
             EsBecado = await _context.Becados
                 .AnyAsync(b => b.AlumnoId == Alumno.AlumnoId && 
                               b.CicloId == Ciclo.Id && 
@@ -105,7 +144,7 @@ namespace SRAUMOAR.Pages.portal.estudiante
                                 mi.MateriasGrupo.Grupo.EsEspecializacion);
 
             //seleccionar todas las materias inscritas por el alumno
-            MateriasInscritas = await _context.MateriasInscritas
+            MateriasInscritas = await _context.MateriasInscritas.AsNoTracking()
      .Include(mi => mi.MateriasGrupo)
          .ThenInclude(mg => mg.Materia)
      .Include(mi => mi.MateriasGrupo)
@@ -125,30 +164,14 @@ namespace SRAUMOAR.Pages.portal.estudiante
                 .Where(c => c.CicloId == Ciclo.Id)
                 .ToListAsync();
 
-            // Calcular y actualizar promedios si estÃ¡n en 0.0 o desactualizados
-            bool hayCambios = false;
-            foreach (var materia in MateriasInscritas)
+            // En el ciclo activo se conserva el cálculo en pantalla. Los anteriores muestran la nota guardada.
+            if (Ciclo.Activo && ActividadAcademica.Any())
             {
-                // Recalcular el promedio si hay actividades acadÃ©micas definidas
-                if (ActividadAcademica != null && ActividadAcademica.Any())
+                foreach (var materia in MateriasInscritas)
                 {
-                    var promedioCalculado = CalcularPromedioMateria(materia.Notas, ActividadAcademica);
-                    var notaFinal = CalcularNotaFinal(materia, promedioCalculado);
-                    
-                    // Actualizar si el promedio calculado es diferente al almacenado
-                    if (materia.NotaPromedio != notaFinal)
-                    {
-                        materia.NotaPromedio = notaFinal;
-                        _context.MateriasInscritas.Update(materia);
-                        hayCambios = true;
-                    }
+                    var promedio = CalcularPromedioMateria(materia.Notas, ActividadAcademica);
+                    materia.NotaPromedio = CalcularNotaFinal(materia, promedio);
                 }
-            }
-
-            // Guardar cambios si hubo actualizaciones
-            if (hayCambios)
-            {
-                await _context.SaveChangesAsync();
             }
 
             // Consulta modificada para manejar mï¿½ltiples pagos
@@ -225,7 +248,8 @@ namespace SRAUMOAR.Pages.portal.estudiante
                         .SelectMany(hc => hc.MateriasHistorial ?? new List<HistorialMateria>())
                         .ToList();
 
-                    if (todasLasMaterias.Count > 0)
+                    HayNotasOficiales = todasLasMaterias.Count > 0;
+                    if (HayNotasOficiales)
                     {
                         PromedioGlobal = Math.Round(todasLasMaterias.Average(m => m.Promedio), 1);
                     }
@@ -240,7 +264,8 @@ namespace SRAUMOAR.Pages.portal.estudiante
                         return hm.Promedio * uv;
                     });
                     
-                    if (totalUV > 0)
+                    HayUvOficiales = totalUV > 0;
+                    if (HayUvOficiales)
                     {
                         CUM = Math.Round(sumaPromedioPorUV / totalUV, 1);
                     }
@@ -255,14 +280,15 @@ namespace SRAUMOAR.Pages.portal.estudiante
                     var materiasDelPensum = await _context.Materias
                         .AsNoTracking()
                         .Where(m => m.PensumId == pensumId && m.Pensum!.CarreraId == carreraId)
-                        .Select(m => m.MateriaId)
+                        .Select(m => new { m.MateriaId, m.Pensum!.Anio })
                         .ToListAsync();
 
-                    Avance = calculadora.Calcular(materiasDelPensum);
+                    AnioPensum = materiasDelPensum.FirstOrDefault()?.Anio;
+                    Avance = calculadora.Calcular(materiasDelPensum.Select(m => m.MateriaId));
                 }
             }
 
-            Anuncios = await _anunciosService.ObtenerPendientesAsync(HttpContext.Session, "Alumnos");
+            (AvisosVigentes, Anuncios) = await _anunciosService.ObtenerParaPortalAsync(HttpContext.Session, "Alumnos");
             return Page();
 
         }
@@ -292,14 +318,13 @@ namespace SRAUMOAR.Pages.portal.estudiante
         {
             try
             {
-                // Aquï¿½ puedes agregar tu lï¿½gica para obtener el JSON y sello
-                // Por ahora uso valores de ejemplo
-                CobroArancel cobroArancel = await _context.CobrosArancel
-                    .Include(c => c.Alumno)
-                    .Include(c => c.Ciclo)
-                    .FirstOrDefaultAsync(c => c.CobroArancelId == id);
+                if (!int.TryParse(User.FindFirstValue("UserId"), out var usuarioId) || usuarioId <= 0)
+                    return Forbid();
 
-                if ((cobroArancel==null))
+                var cobroArancel = await _context.CobrosArancel.AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.CobroArancelId == id && c.Alumno!.UsuarioId == usuarioId);
+
+                if (cobroArancel == null || string.IsNullOrWhiteSpace(cobroArancel.CodigoGeneracion))
                 {
 
                     return OnGetGenerarPDFSinDatos();
@@ -487,4 +512,3 @@ namespace SRAUMOAR.Pages.portal.estudiante
         }
     }
 }
-

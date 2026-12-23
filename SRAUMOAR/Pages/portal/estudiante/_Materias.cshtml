@@ -1,0 +1,88 @@
+@model SRAUMOAR.Pages.portal.estudiante.IndexModel
+@using SRAUMOAR.Entidades.Procesos
+@using SRAUMOAR.Pages.portal.estudiante
+<section data-panel="materias" data-nombre="Mis materias" hidden>
+    @if (Model.NotasBloqueadas)
+    {
+        <p class="alert alert-warning">Las notas no están disponibles mientras haya aranceles pendientes de pago. <a href="#pagos">Revisar pagos</a></p>
+    }
+    <div class="panel">
+        <h2>Materias inscritas</h2>
+        @if (!Model.MateriasInscritas.Any()) { <p class="vacio">Aún no hay materias inscritas en este ciclo.</p> }
+        @foreach (var materia in Model.MateriasInscritas.OrderBy(m => m.MateriasGrupo?.Dia).ThenBy(m => m.MateriasGrupo?.HoraInicio))
+        {
+            var grupo = materia.MateriasGrupo;
+            <article class="fila">
+                <div class="detalle">
+                    <small>@grupo?.Materia?.CodigoMateria · Grupo @grupo?.Grupo?.Nombre</small>
+                    <h3>@grupo?.Materia?.NombreMateria</h3>
+                    <p>@grupo?.Docente?.Nombres @grupo?.Docente?.Apellidos</p>
+                    @if (grupo != null)
+                    {
+                        <p>
+                            @(grupo.Dia == DiaSemana.NoAsignado ? "Día por asignar" : grupo.Dia.GetDisplayName()) ·
+                            @IndexModel.Hora(grupo.HoraInicio) – @IndexModel.Hora(grupo.HoraFin) · @(grupo.Aula ?? "Aula por asignar")
+                        </p>
+                    }
+                </div>
+                @if (!Model.NotasBloqueadas)
+                {
+                    <div class="estado">
+                        <strong>@materia.NotaPromedio.ToString("N1")</strong>
+                        <small>@(materia.NotaPromedio >= 7 ? "Aprobado" : "En riesgo")</small>
+                    </div>
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal"
+                            data-bs-target="#materia-@materia.MateriasInscritasId">Ver notas</button>
+                }
+            </article>
+        }
+    </div>
+</section>
+@foreach (var materia in Model.MateriasInscritas)
+{
+    var grupo = materia.MateriasGrupo;
+    <div class="modal fade" id="materia-@materia.MateriasInscritasId" tabindex="-1"
+         aria-labelledby="nombre-@materia.MateriasInscritasId" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <small>@grupo?.Materia?.CodigoMateria · Grupo @grupo?.Grupo?.Nombre</small>
+                        <h2 id="nombre-@materia.MateriasInscritasId">@grupo?.Materia?.NombreMateria</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="guia">@grupo?.Docente?.Nombres @grupo?.Docente?.Apellidos · @(grupo?.Aula ?? "Aula por asignar")</p>
+                    @if (Model.NotasBloqueadas)
+                    {
+                        <p>Las notas no están disponibles mientras haya aranceles pendientes de pago.</p>
+                    }
+                    else
+                    {
+                        @if (materia.Notas?.Any() == true)
+                        {
+                            @foreach (var nota in materia.Notas.OrderBy(n => n.ActividadAcademica?.FechaInicio ?? DateTime.MaxValue))
+                            {
+                                var actividad = nota.ActividadAcademica;
+                                <div class="fila">
+                                    <div class="detalle">
+                                        <h3>@(actividad?.Nombre ?? "Actividad")</h3>
+                                        <p>@actividad?.GetNombreTipo() · @(actividad?.Porcentaje ?? 0)% · @nota.FechaRegistro.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                    <strong>@nota.Nota.ToString("N1")</strong>
+                                </div>
+                            }
+                        }
+                        else { <p class="vacio">Aún no hay notas registradas.</p> }
+                        @if (materia.NotaRecuperacion is decimal reposicion)
+                        {
+                            <div class="fila"><span class="detalle">Reposición</span><strong>@reposicion.ToString("N1")</strong></div>
+                        }
+                        <div class="fila"><strong class="detalle">Promedio</strong><strong>@materia.NotaPromedio.ToString("N1")</strong></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
